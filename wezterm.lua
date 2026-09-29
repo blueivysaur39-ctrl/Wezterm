@@ -219,6 +219,18 @@ local UNIVERSAL_SEATS = {
   celox = 'repos',
 }
 
+-- Codex seats: one resident per repo, defined by that repo's
+-- .codex/config.toml. Plain `codex` started in the repo becomes them -- there
+-- is no per-agent flag -- so the key names the resident and its repo. Listed
+-- only while that config.toml exists. ALT+R runs `codex resume`, whose
+-- picker shows this repo's sessions.
+local CODEX_SEATS = {
+  'AAA_Wunder/sears',
+  'Nerv_Branch01/tomcat',
+  'SEELE_02/anvil',
+  'SEELE_03/klinker',
+}
+
 -- Colors by name -- the same hexes as the palette above.
 local COLOR_NAMES = {
   red = '#cc4040', green = '#80d467', yellow = '#f5f543', blue = '#9EDBFF',
@@ -387,15 +399,17 @@ local CODICONS = {
   zoom_in='\u{eb81}', zoom_out='\u{eb82}',
 }
 
--- Extras from the Font Awesome (nf-fa-*) and Material Design (nf-md-*) sets
--- in the same bundled font, each proven to draw on 2026-09-29. To add one:
+-- Extras from the Font Awesome (nf-fa-*), Material Design (nf-md-*) and
+-- Octicons (nf-oct-*) sets in the same bundled font, each proven to draw on
+-- 2026-09-29. Octicons are GitHub's, closest in style to codicons. To add one:
 -- take its name from nerdfonts.com/cheat-sheet, check that
 --   wezterm ls-fonts --text <glyph>
 -- says it comes from "Symbols Nerd Font Mono", then add a line here.
 local EXTRA_ICONS = {
   bolt = '\u{f0e7}', crosshairs = '\u{f05b}', cube = '\u{f1b2}',
   gavel = '\u{f0e3}', map = '\u{f279}', sun = '\u{f185}',
-  snake = '\u{f150e}',   -- md; the codicon snake is newer than this font
+  snake = '\u{f150e}',          -- md; the codicon snake is newer than this font
+  strikethrough = '\u{f521}',   -- oct; so is the codicon strikethrough
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -416,6 +430,7 @@ local BAD_ICON = '?'         -- a name found in neither table, drawn in red
 local AGENT_LOOKS = {
   ['AAA_Wunder/hornet']        = { icon = 'repo-force-push', color = 'yellow' },
   ['AAA_Wunder/saratoga']      = { icon = 'paintcan',        color = 'red' },
+  ['AAA_Wunder/sears']         = { icon = 'strikethrough',   color = '#3fbf9f' }, -- codex; sea green
   ['AAA_Wunder/wildcat']       = { icon = 'shield',          color = 'green' },
 
   ['Ark/cartographer']         = { icon = 'map',             color = 'blue' },
@@ -431,11 +446,16 @@ local AGENT_LOOKS = {
   ['HALO/orbital']             = { icon = 'telescope',       color = 'cyan' },
   ['HALO/reaper']              = { icon = 'squirrel',        color = 'yellow' },
 
+  ['Magi/balthasar-2']         = { icon = 'bold',            color = 'blue' },
+  ['Magi/casper-3']            = { icon = 'remote',          color = 'magenta' },
+  ['Magi/melchior-1']          = { icon = 'beaker',          color = 'green' },
+
   ['Nerv_Branch01/hopper']     = { icon = 'bug',             color = 'cyan' },
   ['Nerv_Branch01/knox']       = { icon = 'tools',           color = 'yellow' },
   ['Nerv_Branch01/lexington']  = { icon = 'paintcan',        color = 'blue' },
   ['Nerv_Branch01/phantom']    = { icon = 'circuit-board',   color = 'green' },
   ['Nerv_Branch01/sampson']    = { icon = 'book',            color = 'magenta' },
+  ['Nerv_Branch01/tomcat']     = { icon = 'github',          color = '#f5b731' }, -- codex; ginger tabby
 
   ['Nerv_Branch03/kyoko']      = { icon = 'star-empty',      color = 'red' },
   ['Nerv_Branch03/langley']    = { icon = 'paintcan',        color = 'green' },
@@ -456,10 +476,12 @@ local AGENT_LOOKS = {
 
   ['SEELE_01/keel-lorenz']     = { icon = 'book',            color = 'white' },
 
+  ['SEELE_02/anvil']           = { icon = 'primitive-square', color = '#8fa1bd' }, -- codex; cold steel
   ['SEELE_02/cinder']          = { icon = 'flame',           color = 'yellow' },
   ['SEELE_02/sledge']          = { icon = 'tools',           color = 'red' },
 
   ['SEELE_03/didymus']         = { icon = 'eye',             color = 'cyan' },
+  ['SEELE_03/klinker']         = { icon = 'shield',          color = 'white' },   -- codex
 
   ['Tiferet/azael']            = { icon = 'gavel',           color = 'green' },
   ['Tiferet/baraqiel']         = { icon = 'bolt',            color = 'white' },
@@ -472,13 +494,7 @@ local AGENT_LOOKS = {
 
   ['universal/celox']          = { icon = 'terminal-bash',   color = '#f0a04b' },
 
-  -- No line yet (plain dot): Magi/balthasar-2, Magi/casper-3,
-  -- Magi/melchior-1, Pribnow_Box/marker.
-
-  -- Had a Cursor profile but no agent file today; kept for their return.
-  ['Nerv_Branch01/tomcat']     = { icon = 'shield',          color = 'red' },
-  ['SEELE_02/anvil']           = { icon = 'shield',          color = 'white' },
-  ['SEELE_03/klinker']         = { icon = 'shield',          color = 'white' },
+  -- No line yet (plain dot): Pribnow_Box/marker.
 }
 
 -- Used when an agent has no line, or its color is bad: stable per agent.
@@ -530,8 +546,9 @@ local AGENT_RESUME_ARGS = {} -- "repo/agent" -> argv to spawn it at /resume
 local AGENT_CHOICES = {}    -- { { id = "repo/agent", label = "repo  agent" } }
 
 -- One agent into the roster. `key` is "repo/agent", `dir` is the folder under
--- ~ it starts in, `name` is what `claude --agent` is given.
-local function add_agent(menu, key, dir, name)
+-- ~ it starts in; `fresh` and `resume` are the two command lines that start
+-- it -- `claude --agent x` / `... --resume`, or `codex` / `codex resume`.
+local function add_agent(menu, key, dir, fresh, resume)
   AGENT_STYLE[key] = look_for(key)
   -- Tag the pane with its identity before handing over to the agent, so
   -- the tab bar knows who lives there. base64 per WezTerm's own
@@ -542,48 +559,64 @@ local function add_agent(menu, key, dir, name)
   -- bash -lc is non-interactive, so PROMPT_COMMAND never runs and neither
   -- report would happen on its own -- and Claude Code can hold the pane
   -- for hours without ever drawing a prompt.
-  -- `flags` is appended to the claude command line: '' for a fresh
-  -- session, ' --resume' to open Claude's own resume picker straight away.
-  local function argv_for(flags)
+  local function argv_for(command)
     return { '/bin/bash', '-lc', string.format(
       "printf '\\033]1337;SetUserVar=wtagent=%%s\\007' \"$(printf '%%s' '%s' | base64 -w0)\"; "
         .. "cd ~/%s && printf '\\033]7;file://%%s%%s\\007' \"$HOSTNAME\" \"$PWD\" && "
-        .. 'claude --agent %s%s; exec bash -l',
-      key, dir, name, flags) }
+        .. '%s; exec bash -l',
+      key, dir, command) }
   end
   local label = (key:gsub('/', '  ', 1))
-  local argv = argv_for('')
+  local argv = argv_for(fresh)
   AGENT_ARGS[key] = argv
-  AGENT_RESUME_ARGS[key] = argv_for(' --resume')
+  AGENT_RESUME_ARGS[key] = argv_for(resume)
   table.insert(AGENT_CHOICES, { id = key, label = label })
   table.insert(menu, { label = label, args = argv })
+end
+
+-- Only list what is really there: a seat whose file is gone would open a tab
+-- that fails.
+local function exists(path)
+  local handle = io.open(path, 'r')
+  if handle then handle:close() end
+  return handle ~= nil
+end
+
+local function add_claude(menu, key, dir, name)
+  local fresh = 'claude --agent ' .. name
+  add_agent(menu, key, dir, fresh, fresh .. ' --resume')
 end
 
 local function build_roster()
   local menu = {}
   local ok, files = pcall(wezterm.glob, AGENTS_GLOB)
   if ok and type(files) == 'table' then
-    table.sort(files)
     for _, path in ipairs(files) do
       local repo, name =
         path:match('repos[/\\]([^/\\]+)[/\\]%.claude[/\\]agents[/\\](.+)%.md$')
       if repo and name then
-        add_agent(menu, repo .. '/' .. name, 'repos/' .. repo, name)
+        add_claude(menu, repo .. '/' .. name, 'repos/' .. repo, name)
       end
     end
   end
 
-  -- Universal seats last, and only those whose agent file is really there.
-  local seats = {}
-  for name in pairs(UNIVERSAL_SEATS) do table.insert(seats, name) end
-  table.sort(seats)
-  for _, name in ipairs(seats) do
-    local handle = io.open(WSL_HOME .. '.claude\\agents\\' .. name .. '.md', 'r')
-    if handle then
-      handle:close()
-      add_agent(menu, 'universal/' .. name, UNIVERSAL_SEATS[name], name)
+  for name, dir in pairs(UNIVERSAL_SEATS) do
+    if exists(WSL_HOME .. '.claude\\agents\\' .. name .. '.md') then
+      add_claude(menu, 'universal/' .. name, dir, name)
     end
   end
+
+  for _, key in ipairs(CODEX_SEATS) do
+    local repo = key:match('^(.-)/')
+    if repo and exists(WSL .. repo .. '\\.codex\\config.toml') then
+      add_agent(menu, key, 'repos/' .. repo, 'codex', 'codex resume')
+    end
+  end
+
+  -- One order for every picker: by repo, then agent. Codex seats land among
+  -- their repo's Claude agents; "universal" (lowercase) sorts last.
+  table.sort(AGENT_CHOICES, function(a, b) return a.id < b.id end)
+  table.sort(menu, function(a, b) return a.label < b.label end)
   return menu
 end
 
