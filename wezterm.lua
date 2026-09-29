@@ -202,9 +202,14 @@ config.initial_rows = 42
 -- AGENT_LOOKS: one line per agent, all of them in this one place. An agent
 -- with no line gets a plain dot, in a color picked from its own name.
 --
--- The agent files are read from Windows across the WSL bridge. Every step is
--- guarded: an error escaping this section would drop WezTerm back to stock
--- defaults.
+-- LOADING THIS FILE READS NOTHING BUT THIS FILE. The agent files sit across
+-- the WSL bridge (\\wsl.localhost), and WezTerm holds its config lock for the
+-- whole of a load -- the lock every window takes to draw (config/src/lib.rs,
+-- nightly cab25161). A bridge that stalls during a reload would freeze the
+-- whole process. So the roster is read when a picker opens -- ALT+A,
+-- ALT+SHIFT+A, ALT+R -- by wezterm.glob, which runs on a worker thread: a
+-- slow bridge delays the picker, never the window. Read once per load; after
+-- adding an agent, CTRL+SHIFT+R and the next picker sees it.
 -- ===========================================================================
 local WSL_HOME = '\\\\wsl.localhost\\Ubuntu-24.04\\home\\bm\\'
 local WSL = WSL_HOME .. 'repos\\'
@@ -539,17 +544,26 @@ local function look_for(key)
   return style
 end
 
--- Filled by build_roster(); read by format-tab-title and the pickers.
-local AGENT_STYLE = {}      -- "repo/agent" -> { icon, color, icon_color? }
-local AGENT_ARGS = {}       -- "repo/agent" -> argv to spawn it
-local AGENT_RESUME_ARGS = {} -- "repo/agent" -> argv to spawn it at /resume
-local AGENT_CHOICES = {}    -- { { id = "repo/agent", label = "repo  agent" } }
+-- "repo/agent" -> { icon, color, icon_color? }, worked out the first time the
+-- tab bar meets that agent. Needs no roster: AGENT_LOOKS is in this file.
+local AGENT_STYLE = {}
+
+local function style_for(key)
+  local style = AGENT_STYLE[key]
+  if not style then
+    style = look_for(key)
+    AGENT_STYLE[key] = style
+  end
+  return style
+end
 
 -- One agent into the roster. `key` is "repo/agent", `dir` is the folder under
 -- ~ it starts in; `fresh` and `resume` are the two command lines that start
 -- it -- `claude --agent x` / `... --resume`, or `codex` / `codex resume`.
-local function add_agent(menu, key, dir, fresh, resume)
-  AGENT_STYLE[key] = look_for(key)
+--   roster.fresh   "repo/agent" -> argv to spawn it
+--   roster.resume  "repo/agent" -> argv to spawn it at its resume list
+--   roster.choices { { id = "repo/agent", label = "repo  agent" } }
+local function add_agent(roster, key, dir, fresh, resume)
   -- Tag the pane with its identity before handing over to the agent, so
   -- the tab bar knows who lives there. base64 per WezTerm's own
   -- __wezterm_set_user_var; the tail keeps the tab alive after an exit.
@@ -566,78 +580,117 @@ local function add_agent(menu, key, dir, fresh, resume)
         .. '%s; exec bash -l',
       key, dir, command) }
   end
-  local label = (key:gsub('/', '  ', 1))
-  local argv = argv_for(fresh)
-  AGENT_ARGS[key] = argv
-  AGENT_RESUME_ARGS[key] = argv_for(resume)
-  table.insert(AGENT_CHOICES, { id = key, label = label })
-  table.insert(menu, { label = label, args = argv })
+  roster.fresh[key] = argv_for(fresh)
+  roster.resume[key] = argv_for(resume)
+  table.insert(roster.choices, { id = key, label = (key:gsub('/', '  ', 1)) })
 end
 
--- Only list what is really there: a seat whose file is gone would open a tab
--- that fails.
-local function exists(path)
-  local handle = io.open(path, 'r')
-  if handle then handle:close() end
-  return handle ~= nil
-end
-
-local function add_claude(menu, key, dir, name)
+local function add_claude(roster, key, dir, name)
   local fresh = 'claude --agent ' .. name
-  add_agent(menu, key, dir, fresh, fresh .. ' --resume')
+  add_agent(roster, key, dir, fresh, fresh .. ' --resume')
 end
 
-local function build_roster()
-  local menu = {}
-  local ok, files = pcall(wezterm.glob, AGENTS_GLOB)
-  if ok and type(files) == 'table' then
-    for _, path in ipairs(files) do
-      local repo, name =
-        path:match('repos[/\\]([^/\\]+)[/\\]%.claude[/\\]agents[/\\](.+)%.md$')
-      if repo and name then
-        add_claude(menu, repo .. '/' .. name, 'repos/' .. repo, name)
-      end
+-- ---------------------------------------------------------------------------
+-- NOTICES -- when a key cannot do its job, say so in this window's tab bar,
+-- in red, for ten seconds; and in the debug log (CTRL+SHIFT+L).
+-- Not a Windows toast: WezTerm sends those as app id org.wezfurlong.wezterm,
+-- which the portable nightly may never have registered -- unproven, so not
+-- trusted to carry a failure.
+-- ---------------------------------------------------------------------------
+local notice_serial = 0
+
+local function complain(window, text)
+  wezterm.log_error(text)
+  notice_serial = notice_serial + 1
+  local mine = notice_serial
+  window:set_right_status(wezterm.format {
+    { Foreground = { Color = COLOR_NAMES.red } },
+    { Text = ' ' .. text .. ' ' },
+  })
+  wezterm.time.call_after(10, function()
+    if notice_serial == mine then window:set_right_status('') end
+  end)
+end
+
+-- Every path a glob finds, or none -- a failure is logged, never raised.
+local function glob(pattern)
+  local ok, found = pcall(wezterm.glob, pattern)
+  if ok and type(found) == 'table' then return found end
+  wezterm.log_error('roster: cannot read ' .. pattern .. ': ' .. tostring(found))
+  return {}
+end
+
+-- Only lists what is really there: a seat whose file is gone would open a tab
+-- that fails. Three globs, no io.open -- io.open would block the window.
+local function read_roster()
+  local roster = { fresh = {}, resume = {}, choices = {} }
+
+  for _, path in ipairs(glob(AGENTS_GLOB)) do
+    local repo, name =
+      path:match('repos[/\\]([^/\\]+)[/\\]%.claude[/\\]agents[/\\](.+)%.md$')
+    if repo and name then
+      add_claude(roster, repo .. '/' .. name, 'repos/' .. repo, name)
     end
   end
 
+  local user_agents = {}
+  for _, path in ipairs(glob(WSL_HOME .. '.claude\\agents\\*.md')) do
+    local name = path:match('([^/\\]+)%.md$')
+    if name then user_agents[name] = true end
+  end
   for name, dir in pairs(UNIVERSAL_SEATS) do
-    if exists(WSL_HOME .. '.claude\\agents\\' .. name .. '.md') then
-      add_claude(menu, 'universal/' .. name, dir, name)
+    if user_agents[name] then
+      add_claude(roster, 'universal/' .. name, dir, name)
     end
   end
 
+  local codex_repos = {}
+  for _, path in ipairs(glob(WSL .. '*\\.codex\\config.toml')) do
+    local repo = path:match('repos[/\\]([^/\\]+)[/\\]%.codex[/\\]config%.toml$')
+    if repo then codex_repos[repo] = true end
+  end
   for _, key in ipairs(CODEX_SEATS) do
     local repo = key:match('^(.-)/')
-    if repo and exists(WSL .. repo .. '\\.codex\\config.toml') then
-      add_agent(menu, key, 'repos/' .. repo, 'codex', 'codex resume')
+    if repo and codex_repos[repo] then
+      add_agent(roster, key, 'repos/' .. repo, 'codex', 'codex resume')
     end
   end
 
   -- One order for every picker: by repo, then agent. Codex seats land among
   -- their repo's Claude agents; "universal" (lowercase) sorts last.
-  table.sort(AGENT_CHOICES, function(a, b) return a.id < b.id end)
-  table.sort(menu, function(a, b) return a.label < b.label end)
-  return menu
+  table.sort(roster.choices, function(a, b) return a.id < b.id end)
+  return roster
 end
 
-config.launch_menu = build_roster()
+-- The roster as last read; nil until the first picker opens. An empty read
+-- (WSL down) is not kept, so the next press tries again.
+local ROSTER = nil
 
 -- One roster, many pickers. The built-in launcher can only ever open a new
 -- tab; this is an InputSelector, so where it lands -- and how the agent
--- starts -- is ours. `argvs` picks fresh (AGENT_ARGS) or resume
--- (AGENT_RESUME_ARGS).
-local function pick_agent(title, argvs, place)
-  return wezterm.action.InputSelector {
-    title = title,
-    fuzzy = true,
-    fuzzy_description = 'Agent: ',
-    choices = AGENT_CHOICES,
-    action = wezterm.action_callback(function(window, pane, id)
-      if not id then return end          -- cancelled
-      local argv = argvs[id]
-      if argv then place(window, pane, argv) end
-    end),
-  }
+-- starts -- is ours. `which` picks the fresh or the resume command lines.
+-- No config.launch_menu any more: it must be filled at load, and load no
+-- longer reads the roster -- so right-click on + lists no agents.
+local function pick_agent(title, which, place)
+  return wezterm.action_callback(function(window, pane)
+    local roster = ROSTER or read_roster()
+    if #roster.choices == 0 then
+      complain(window, 'No agents found under ~/repos -- is WSL up?')
+      return
+    end
+    ROSTER = roster
+    window:perform_action(wezterm.action.InputSelector {
+      title = title,
+      fuzzy = true,
+      fuzzy_description = 'Agent: ',
+      choices = roster.choices,
+      action = wezterm.action_callback(function(win, p, id)
+        if not id then return end          -- cancelled
+        local argv = roster[which][id]
+        if argv then place(win, p, argv) end
+      end),
+    }, pane)
+  end)
 end
 
 local function in_tab(window, pane, argv)
@@ -645,14 +698,14 @@ local function in_tab(window, pane, argv)
     wezterm.action.SpawnCommandInNewTab { args = argv }, pane)
 end
 
-local AGENT_IN_TAB = pick_agent('Agents', AGENT_ARGS, in_tab)
+local AGENT_IN_TAB = pick_agent('Agents', 'fresh', in_tab)
 
 -- Resume without the throwaway: `claude --resume` opens the picker before any
 -- session exists, so no empty session is left behind the way a fresh start
 -- followed by /resume leaves one.
-local AGENT_RESUME_IN_TAB = pick_agent('Resume agent', AGENT_RESUME_ARGS, in_tab)
+local AGENT_RESUME_IN_TAB = pick_agent('Resume agent', 'resume', in_tab)
 
-local AGENT_IN_SPLIT = pick_agent('Agents', AGENT_ARGS, function(window, pane, argv)
+local AGENT_IN_SPLIT = pick_agent('Agents', 'fresh', function(window, pane, argv)
   window:perform_action(
     wezterm.action.SplitPane { direction = 'Right', command = { args = argv } },
     pane)
@@ -669,11 +722,11 @@ end)
 wezterm.on('format-tab-title', function(tab, tabs, panes, conf, hover, max_width)
   local pane = tab.active_pane
   local tag = pane.user_vars and pane.user_vars.wtagent
-  local style = tag and AGENT_STYLE[tag]
+  local _, name = (tag or ''):match('^(.-)/(.+)$')
+  local style = name and style_for(tag)
 
   local icon, text, color = '', '', nil
   if style then
-    local _, name = tag:match('^(.-)/(.+)$')
     icon = style.icon .. ' '
     text = name
     color = style.color
@@ -761,11 +814,33 @@ local NAME_WINDOW = wezterm.action.PromptInputLine {
 --   gather   pick another tab, its pane moves in here as a right split
 --   scatter  pick a pane here, it leaves as its own tab
 --
--- Gather has no Lua API in this build, so it goes through the CLI, which talks
--- to this same running GUI over its mux socket.
+-- Gather has no Lua API, so it goes through the CLI -- and the CLI always
+-- lands in THIS process: each wezterm-gui.exe puts its own socket in
+-- WEZTERM_UNIX_SOCKET (wezterm-gui/src/main.rs:415), and a child it starts
+-- inherits that. It has to: pane numbers are per process, so another
+-- window's process has a "pane 3" too. Gather only ever offers this window's
+-- tabs, so across windows there is nothing to gather -- by design, since
+-- every window is its own process (see NEW WINDOW below).
+--
+-- If the move fails -- the tab closed while you picked, the socket is gone --
+-- the reason shows in red in the tab bar. --no-auto-start: a lost socket
+-- must not quietly start a background mux server instead.
+-- On 20240203 `split-pane --move-pane-id` could kill panes; the nightly
+-- fixed it (changelog, #6028).
 -- ===========================================================================
-local WEZTERM_EXE = (wezterm.executable_dir or 'C:\\Program Files\\WezTerm')
-  .. '\\wezterm.exe'
+local WEZTERM_DIR = wezterm.executable_dir or 'C:\\Program Files\\WezTerm'
+local WEZTERM_EXE = WEZTERM_DIR .. '\\wezterm.exe'
+
+-- The last line of a CLI's stderr: the error itself, without the log prefix.
+-- A server-side refusal reads "... reason: "Error: pane_id 7 invalid" ...";
+-- only the part in quotes is kept.
+local function last_line(text)
+  local line = tostring(text or ''):gsub('%s+$', ''):match('([^\r\n]*)$') or ''
+  line = line:gsub('\27%[[%d;]*m', ''):gsub('^.-%s+ERROR%s+%S+%s+>%s+', '')
+  line = line:match('reason: "(.-)"') or line
+  line = line:gsub('^Error: ', '')
+  return line ~= '' and line or 'no reason given'
+end
 
 local GATHER_TAB = wezterm.action_callback(function(window, pane)
   local here = pane:pane_id()
@@ -790,14 +865,50 @@ local GATHER_TAB = wezterm.action_callback(function(window, pane)
     choices = choices,
     action = wezterm.action_callback(function(win, current, id)
       if not id then return end
-      wezterm.background_child_process {
-        WEZTERM_EXE, 'cli', 'split-pane', '--right',
+      -- run_child_process waits for the CLI without holding up the window
+      -- (it is async), so its verdict can be read.
+      local ok, success, _, stderr = pcall(wezterm.run_child_process, {
+        WEZTERM_EXE, 'cli', '--no-auto-start', 'split-pane', '--right',
         '--pane-id', tostring(current:pane_id()),
         '--move-pane-id', id,
-      }
+      })
+      if not ok then
+        complain(win, 'Gather failed: ' .. last_line(success))
+      elseif not success then
+        complain(win, 'Gather failed: ' .. last_line(stderr))
+      end
     end),
   }, pane)
 end)
+
+-- ===========================================================================
+-- NEW WINDOW = NEW PROCESS
+--
+-- Every tab lives in the wezterm-gui.exe of its window. On 2026-09-29 Windows
+-- ended one hung process and 10-15 agents died with it. So a new window is a
+-- separate process: a hang costs that window's agents, no one else's.
+-- Nothing ties the child to its parent -- no job object anywhere in the
+-- nightly source -- so it outlives the window that opened it.
+--
+-- The price: windows can't trade panes (see GATHER), and each process has
+-- its own wezterm.GLOBAL, so window names are per process.
+--
+-- wezterm-gui.exe from executable_dir: the build that is running opens the
+-- next window, never another one.
+-- ===========================================================================
+local NEW_WINDOW = wezterm.action_callback(function(window, pane)
+  local ok, err = pcall(wezterm.background_child_process, {
+    WEZTERM_DIR .. '\\wezterm-gui.exe', 'start', '--always-new-process',
+  })
+  if not ok then
+    complain(window, 'New window failed: ' .. last_line(err))
+  end
+end)
+
+-- A bare launch of wezterm-gui.exe (no arguments) would otherwise hand its
+-- window to a running process. The pinned shortcuts already pass the flag.
+-- Since 20220101.
+config.default_gui_startup_args = { 'start', '--always-new-process' }
 
 -- ===========================================================================
 -- KEYS -- ALT ("Option") is the house modifier.
@@ -887,7 +998,14 @@ config.keys = {
   { key = 'r', mods = 'ALT', action = AGENT_RESUME_IN_TAB },
 
   -- Window ------------------------------------------------------------------
-  { key = 'n', mods = 'ALT', action = act.SpawnWindow },
+  -- Every new-window key opens a separate process (see NEW WINDOW), the
+  -- CTRL+SHIFT+N and SUPER+N defaults included -- left alone they would
+  -- still open windows inside this process.
+  { key = 'n', mods = 'ALT', action = NEW_WINDOW },
+  { key = 'n', mods = 'CTRL|SHIFT', action = NEW_WINDOW },
+  { key = 'N', mods = 'CTRL|SHIFT', action = NEW_WINDOW },
+  { key = 'N', mods = 'CTRL', action = NEW_WINDOW },
+  { key = 'n', mods = 'SUPER', action = NEW_WINDOW },
   -- ALT+SHIFT+N: name this window, for the taskbar. See WINDOW TITLES.
   { key = 'n', mods = 'ALT|SHIFT', action = NAME_WINDOW },
   { key = 'N', mods = 'ALT|SHIFT', action = NAME_WINDOW },
