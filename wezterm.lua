@@ -197,8 +197,9 @@ config.initial_rows = 42
 -- ===========================================================================
 -- AGENT ROSTER
 --
--- Truth is ~/repos/*/.claude/agents/*.md -- every agent that exists appears
--- in the ALT+A picker, listed below or not. How its tab looks comes from
+-- Truth is ~/repos/*/.claude/agents/*.md, plus the same folder in each of
+-- HOME_REPOS -- every agent that exists appears in the ALT+A picker, listed
+-- below or not. How its tab looks comes from
 -- AGENT_LOOKS: one line per agent, all of them in this one place. An agent
 -- with no line gets a plain dot, in a color picked from its own name.
 --
@@ -215,14 +216,11 @@ local WSL_HOME = '\\\\wsl.localhost\\Ubuntu-24.04\\home\\bm\\'
 local WSL = WSL_HOME .. 'repos\\'
 local AGENTS_GLOB = WSL .. '*\\.claude\\agents\\*.md'
 
--- Universal seats: user-level agents (~/.claude/agents) you launch yourself.
--- Only the ones named here -- the rest of that folder (huragok, lekgolo) are
--- subagents that seats dispatch, not seats. The value is the folder under ~
--- the seat starts in: where its sessions live, so ALT+R finds them.
--- They show up as "universal/<name>" in the picker and in AGENT_LOOKS.
-local UNIVERSAL_SEATS = {
-  celox = 'repos',
-}
+-- Repos that live in ~ itself, not ~/repos. Read the same way: every agent
+-- in the repo's .claude/agents appears as "<repo>/<agent>" and starts in
+-- ~/<repo>. One glob each. Gungnir is celox's, since 2026-10-18 -- before
+-- that he was a user-level agent, "universal/celox", started in ~/repos.
+local HOME_REPOS = { 'Gungnir' }
 
 -- Codex seats: one resident per repo, defined by that repo's
 -- .codex/config.toml. Plain `codex` started in the repo becomes them -- there
@@ -231,9 +229,16 @@ local UNIVERSAL_SEATS = {
 -- picker shows this repo's sessions.
 local CODEX_SEATS = {
   'AAA_Wunder/sears',
+  'Ark/aramaki',
+  'Ghostline_02/0xWIRE',
   'Nerv_Branch01/tomcat',
+  'Nerv_Branch02/coke',
+  'Project2502/caliper',
+  'Project2503/neuromancer',
+  'Project2505/metron',
   'SEELE_02/anvil',
   'SEELE_03/klinker',
+  'SEELE_04/flask',
 }
 
 -- Colors by name -- the same hexes as the palette above.
@@ -411,10 +416,20 @@ local CODICONS = {
 --   wezterm ls-fonts --text <glyph>
 -- says it comes from "Symbols Nerd Font Mono", then add a line here.
 local EXTRA_ICONS = {
+  anchor = '\u{f13d}', ship = '\u{f21a}',
+  helm = '\u{f0833}',           -- md ship_wheel
   bolt = '\u{f0e7}', crosshairs = '\u{f05b}', cube = '\u{f1b2}',
-  gavel = '\u{f0e3}', map = '\u{f279}', sun = '\u{f185}',
+  crown = '\u{f01a5}',          -- md
+  flask = '\u{f0c3}', gavel = '\u{f0e3}', map = '\u{f279}', sun = '\u{f185}',
   snake = '\u{f150e}',          -- md; the codicon snake is newer than this font
   strikethrough = '\u{f521}',   -- oct; so is the codicon strikethrough
+  jet_fighter = '\u{f0fb}',     -- fa
+  spider = '\u{f11ea}',         -- md
+  soda = '\u{f1071}',           -- md bottle_soda_classic: the contour bottle
+  bird = '\u{f15c6}',           -- md; stands in for a raven
+  brain = '\u{f09d1}',          -- md
+  snowflake = '\u{f0717}',      -- md
+  microscope = '\u{f0654}',     -- md
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -438,6 +453,9 @@ local AGENT_LOOKS = {
   ['AAA_Wunder/sears']         = { icon = 'strikethrough',   color = '#3fbf9f' }, -- codex; sea green
   ['AAA_Wunder/wildcat']       = { icon = 'shield',          color = 'green' },
 
+  -- Chief of Section 9, the Ark's delegation hub: the org chart. Olive for
+  -- his army years -- and a gap on this bar, measured 2026-10-13.
+  ['Ark/aramaki']              = { icon = 'organization',    color = '#a6b16e' }, -- codex
   ['Ark/cartographer']         = { icon = 'map',             color = 'blue' },
   ['Ark/gendo']                = { icon = 'eye',             color = 'magenta' },
 
@@ -448,19 +466,52 @@ local AGENT_LOOKS = {
   ['Geburah/ritsuko-3']        = { icon = 'flame',           color = 'red' },
   ['Geburah/sofer']            = { icon = 'edit',            color = 'cyan' },
 
+  -- Ghostline_02. Bluebox is the phreaker's box, an in-band tone: a pulse,
+  -- in blue. Vblank is the gap between frames: a monitor, in CRT phosphor
+  -- green. 0xWIRE takes the plug, and lilac -- the widest gap left on this
+  -- bar. Colors measured 2026-10-16. All three moved from Ghostline_01:
+  -- 0xWIRE 2026-10-23, Bluebox and Vblank 2026-10-26.
+  ['Ghostline_02/0xWIRE']      = { icon = 'plug',            color = '#e2b6fb' }, -- codex
+  ['Ghostline_02/bluebox']     = { icon = 'pulse',           color = '#63b0fa' },
+  ['Ghostline_02/vblank']      = { icon = 'vm',              color = '#68e9a5' },
+
+  ['Gungnir/celox']            = { icon = 'terminal-bash',   color = '#f0a04b' },
+  -- The fleet's supply line, commit to wheel to running process: a package.
+  -- Vermilion, the legion's red, and a gap on this bar, measured 2026-10-19.
+  ['Gungnir/centurion']        = { icon = 'package',         color = '#fe8c65' },
+  -- Odin's raven of memory: the system's memory. Ice, the blue sheen on a
+  -- raven's black -- and the widest gap left on this bar, 2026-10-22.
+  ['Gungnir/muninn']           = { icon = 'bird',            color = '#65e4e9' },
+
   ['HALO/orbital']             = { icon = 'telescope',       color = 'cyan' },
   ['HALO/reaper']              = { icon = 'squirrel',        color = 'yellow' },
 
-  ['Magi/balthasar-2']         = { icon = 'bold',            color = 'blue' },
-  ['Magi/casper-3']            = { icon = 'remote',          color = 'magenta' },
-  ['Magi/melchior-1']          = { icon = 'beaker',          color = 'green' },
+  ['Magi_1/balthasar-2']       = { icon = 'bold',            color = 'blue' },
+  ['Magi_1/casper-3']          = { icon = 'remote',          color = 'magenta' },
+  ['Magi_1/melchior-1']        = { icon = 'beaker',          color = 'green' },
 
   ['Nerv_Branch01/hopper']     = { icon = 'bug',             color = 'cyan' },
-  ['Nerv_Branch01/knox']       = { icon = 'tools',           color = 'yellow' },
-  ['Nerv_Branch01/lexington']  = { icon = 'paintcan',        color = 'blue' },
+  ['Nerv_Branch01/knox']       = { icon = 'anchor',          color = 'yellow' },
+  ['Nerv_Branch01/lexington']  = { icon = 'ship',            color = 'blue' },
   ['Nerv_Branch01/phantom']    = { icon = 'circuit-board',   color = 'green' },
-  ['Nerv_Branch01/sampson']    = { icon = 'book',            color = 'magenta' },
+  ['Nerv_Branch01/sampson']    = { icon = 'helm',            color = 'magenta' },
   ['Nerv_Branch01/tomcat']     = { icon = 'github',          color = '#f5b731' }, -- codex; ginger tabby
+
+  -- Branch-01's MAGI, the second trinity: each wears its Magi_1 namesake's
+  -- hue family, shifted into a gap on this bar (measured 2026-10-25).
+  -- Melchior-4 the Scientist, measurement: a microscope. Balthasar-5 the
+  -- Mother, the halt: stop. Casper-6 the Woman, the push: play.
+  ['Nerv_Branch01/melchior-4'] = { icon = 'microscope',      color = '#b5e850' },
+  ['Nerv_Branch01/balthasar-5'] = { icon = 'stop-circle',     color = '#b1c6fa' },
+  ['Nerv_Branch01/casper-6']   = { icon = 'play',            color = '#c397fb' },
+
+  -- Hellcat a fighter; Widow the spider the P-61 was named for; Coke the
+  -- bottle (first tried as 'verified', his independent check). Colors: the
+  -- three widest gaps left on this bar, measured 2026-10-20 -- the sand one
+  -- went to Coke, as caramel.
+  ['Nerv_Branch02/coke']       = { icon = 'soda',            color = '#f0cd8e' }, -- codex
+  ['Nerv_Branch02/hellcat']    = { icon = 'jet-fighter',     color = '#a4b43e' },
+  ['Nerv_Branch02/widow']      = { icon = 'spider',          color = '#deb5cf' },
 
   ['Nerv_Branch03/kyoko']      = { icon = 'star-empty',      color = 'red' },
   ['Nerv_Branch03/langley']    = { icon = 'paintcan',        color = 'green' },
@@ -473,11 +524,31 @@ local AGENT_LOOKS = {
   ['Pribnow_Box/alice']        = { icon = 'cube',            color = 'blue' },
   ['Pribnow_Box/anaheim']      = { icon = 'tools',           color = 'green' },
 
+  -- Caliper, Metron's twin: a span between two jaws, the
+  -- dimension line. Copper, the instrument-maker's metal -- and the widest
+  -- gap left on this bar once Metron and Aramaki were in, 2026-10-16.
+  ['Project2502/caliper']      = { icon = 'arrow-both',      color = '#de9c81' }, -- codex
+
+  -- Gibson's pair, two halves of one AI: Wintermute a snowflake in frost,
+  -- Neuromancer a brain in neon pink -- near-opposite hues, both gaps on
+  -- this bar, measured 2026-10-23.
+  ['Project2503/neuromancer']  = { icon = 'brain',           color = '#fc82c7' }, -- codex
+  ['Project2503/wintermute']   = { icon = 'snowflake',       color = '#b1e4b3' },
+
+  -- Metron, Greek for measure: a ruler. The rose was measured too -- of every
+  -- color that stays readable on an unfocused tab, the one farthest (CIELAB)
+  -- from all the others on this bar, 2026-10-13. Moved from Project2501,
+  -- 2026-10-23.
+  ['Project2505/metron']       = { icon = 'symbol-ruler',    color = '#fa99b7' }, -- codex
+
   ['S2_Engine/alkahest']       = { icon = 'flame',           color = 'red' },
+  ['S2_Engine/amestris']       = { icon = 'crown',           color = '#6f8ff5' }, -- Achaemenid lapis
   ['S2_Engine/hawkeye']        = { icon = 'eye',             color = 'yellow' },
   ['S2_Engine/hohenheim']      = { icon = 'beaker',          color = 'blue' },
+  ['S2_Engine/hummingbird']    = { icon = 'twitter',         color = 'green' },   -- the codicon bird
   ['S2_Engine/sheska']         = { icon = 'book',            color = 'magenta' },
   ['S2_Engine/tensor']         = { icon = 'link',            color = 'cyan' },
+  ['S2_Engine/xerxes']         = { icon = 'crown',           color = '#e6b450' }, -- Achaemenid gold; amestris's pair
 
   ['SEELE_01/keel-lorenz']     = { icon = 'book',            color = 'white' },
 
@@ -488,7 +559,11 @@ local AGENT_LOOKS = {
   ['SEELE_03/didymus']         = { icon = 'eye',             color = 'cyan' },
   ['SEELE_03/klinker']         = { icon = 'shield',          color = 'white' },   -- codex
 
-  ['Tiferet/azael']            = { icon = 'gavel',           color = 'green' },
+  -- Third of a set with anvil and klinker: steel, white, glass. Anvil's
+  -- saturation, a step lighter, the hue turned from steel blue to glass green.
+  ['SEELE_04/flask']           = { icon = 'flask',           color = '#a5cac5' }, -- codex; lab glass
+
+  ['Tiferet/azael']           = { icon = 'gavel',           color = 'green' },
   ['Tiferet/baraqiel']         = { icon = 'bolt',            color = 'white' },
   ['Tiferet/kokabiel']         = { icon = 'telescope',       color = 'blue' },
   ['Tiferet/penemue']          = { icon = 'book',            color = 'magenta' },
@@ -496,8 +571,6 @@ local AGENT_LOOKS = {
   ['Tiferet/shamsiel']         = { icon = 'sun',             color = 'yellow' },
 
   ['Viper/viper']              = { icon = 'snake',           color = 'cyan' },
-
-  ['universal/celox']          = { icon = 'terminal-bash',   color = '#f0a04b' },
 
   -- No line yet (plain dot): Pribnow_Box/marker.
 }
@@ -585,9 +658,13 @@ local function add_agent(roster, key, dir, fresh, resume)
   table.insert(roster.choices, { id = key, label = (key:gsub('/', '  ', 1)) })
 end
 
+-- A fresh session is born named after its agent -- `--name` writes the same
+-- custom-title record /rename does (proven 2026-10-01, Claude Code 2.1.287),
+-- so there is no /rename to type. Resume passes no name: the session picked
+-- there keeps whatever it is already called.
 local function add_claude(roster, key, dir, name)
-  local fresh = 'claude --agent ' .. name
-  add_agent(roster, key, dir, fresh, fresh .. ' --resume')
+  local claude = 'claude --agent ' .. name
+  add_agent(roster, key, dir, claude .. ' --name ' .. name, claude .. ' --resume')
 end
 
 -- ---------------------------------------------------------------------------
@@ -612,16 +689,43 @@ local function complain(window, text)
   end)
 end
 
+-- Wall-clock milliseconds since 1970. A Time object cannot be subtracted, so
+-- it is formatted: chrono's %s is epoch seconds, %3f the milliseconds.
+-- Proven 2026-10-08 on cab25161: a 13-digit integer.
+local function now_ms()
+  return tonumber(wezterm.time.now():format('%s%3f')) or 0
+end
+
 -- Every path a glob finds, or none -- a failure is logged, never raised.
+--
+-- TIMED, 2026-10-08: each glob crosses the WSL bridge, and a bridge that
+-- stalls should be readable after the fact. Two lines per glob, in
+--   C:\Users\Michael\.local\share\wezterm\wezterm-gui.exe-log-<pid>.txt
+-- (one file per window's process, made on its first line; CTRL+SHIFT+L shows
+-- the same lines live):
+--   INFO  roster: <date> <pattern> start
+--   WARN  roster: <pattern> took <ms> ms, <n> found
+-- A "start" with no "took" after it is a glob that never came back. The file
+-- stamps time but not date, so "start" carries the date. Healthy is ~20 ms.
 local function glob(pattern)
+  wezterm.log_info('roster: ' .. wezterm.time.now():format('%Y-%m-%d')
+    .. ' ' .. pattern .. ' start')
+  local began = now_ms()
   local ok, found = pcall(wezterm.glob, pattern)
-  if ok and type(found) == 'table' then return found end
-  wezterm.log_error('roster: cannot read ' .. pattern .. ': ' .. tostring(found))
+  local took = now_ms() - began
+  if ok and type(found) == 'table' then
+    wezterm.log_warn(string.format('roster: %s took %d ms, %d found',
+      pattern, took, #found))
+    return found
+  end
+  wezterm.log_error(string.format('roster: cannot read %s after %d ms: %s',
+    pattern, took, tostring(found)))
   return {}
 end
 
 -- Only lists what is really there: a seat whose file is gone would open a tab
--- that fails. Three globs, no io.open -- io.open would block the window.
+-- that fails. Globs only -- ~/repos, each of HOME_REPOS, Codex -- no io.open:
+-- io.open would block the window.
 local function read_roster()
   local roster = { fresh = {}, resume = {}, choices = {} }
 
@@ -633,14 +737,10 @@ local function read_roster()
     end
   end
 
-  local user_agents = {}
-  for _, path in ipairs(glob(WSL_HOME .. '.claude\\agents\\*.md')) do
-    local name = path:match('([^/\\]+)%.md$')
-    if name then user_agents[name] = true end
-  end
-  for name, dir in pairs(UNIVERSAL_SEATS) do
-    if user_agents[name] then
-      add_claude(roster, 'universal/' .. name, dir, name)
+  for _, repo in ipairs(HOME_REPOS) do
+    for _, path in ipairs(glob(WSL_HOME .. repo .. '\\.claude\\agents\\*.md')) do
+      local name = path:match('([^/\\]+)%.md$')
+      if name then add_claude(roster, repo .. '/' .. name, repo, name) end
     end
   end
 
@@ -657,7 +757,7 @@ local function read_roster()
   end
 
   -- One order for every picker: by repo, then agent. Codex seats land among
-  -- their repo's Claude agents; "universal" (lowercase) sorts last.
+  -- their repo's Claude agents.
   table.sort(roster.choices, function(a, b) return a.id < b.id end)
   return roster
 end
@@ -762,7 +862,7 @@ end)
 -- WINDOW TITLES -- what the Windows taskbar shows when you hover.
 --
 -- A window names itself after the repos of the agents living in it: all
--- Tiferet agents reads "Tiferet", a mix reads "Magi · Tiferet". ALT+SHIFT+N
+-- Tiferet agents reads "Tiferet", a mix reads "Magi_1 · Tiferet". ALT+SHIFT+N
 -- names it by hand instead -- for a team that isn't one repo. Enter an empty
 -- name to hand it back to the automatic one.
 --
