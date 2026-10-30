@@ -2,11 +2,6 @@ local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
 
 -- ===========================================================================
--- Domain: panes spawn inside WSL2; this config itself is read by Windows.
--- ===========================================================================
-config.default_domain = 'WSL:Ubuntu-24.04'
-
--- ===========================================================================
 -- FONT -- Consolas, which is what Cursor's terminal has always used: VS Code
 -- leaves terminal.integrated.fontFamily unset, so it inherits editor.fontFamily,
 -- whose Windows default is "Consolas, 'Courier New', monospace".
@@ -19,7 +14,8 @@ config.font = wezterm.font_with_fallback {
   'Consolas',
   'Symbols Nerd Font Mono',
 }
-config.font_size = 12.0
+-- LINUX 2026-10-30: 13.0, up one at Michael's word. Windows was 12.0.
+config.font_size = 13.0
 
 -- ===========================================================================
 -- CURSOR
@@ -117,6 +113,31 @@ config.colors = {
 }
 
 -- ===========================================================================
+-- DISPLAY BACKEND + FRAME on Linux (GNOME 46, build cab25161), 2026-10-30.
+--
+-- WezTerm on GNOME's Wayland has a known bug: issues 5332, 6025, 6296, and
+-- PR 8145, unmerged. Read from the build's source:
+-- window/src/os/wayland/window.rs.
+--   * No TITLE in window_decorations: WezTerm draws no frame, and dragging
+--     the tab bar is not implemented on Wayland. The window can't move.
+--   * Exactly TITLE|RESIZE, the default: WezTerm asks GNOME to draw the
+--     frame. GNOME never does, and WezTerm hides its own. Same result.
+--   * Any other value WITH TITLE: WezTerm draws its own frame, a 24 px dark
+--     strip (#3a3a3a, fixed colour) with minimize/maximize/close, plus 4 px
+--     edges to resize by. Drag the strip to move. Tried with 'TITLE';
+--     Michael didn't like the strip.
+--
+-- CHOSEN: X11 (enable_wayland = false) with window_decorations = 'NONE'.
+-- The tab bar drags the window, but there are no buttons and no edge
+-- resize. Under X11, any value with buttons gets GNOME's white title bar
+-- (Motif hints). Resize with GNOME: Super + drag with the resize button.
+--
+-- enable_wayland is read at start only: close every WezTerm window and
+-- reopen. CTRL+SHIFT+R does not switch it.
+-- ===========================================================================
+config.enable_wayland = false
+
+-- ===========================================================================
 -- WINDOW FRAME
 --
 -- RETRO tab bar + no title bar.
@@ -140,7 +161,11 @@ config.colors = {
 -- with vertical space around them -- breathing room the retro bar cannot give.
 -- Revert = set this back to false.
 config.use_fancy_tab_bar = true
-config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE'
+-- LINUX 2026-10-30: 'NONE', under X11. See DISPLAY BACKEND above. The three
+-- integrated_* lines below are inert without INTEGRATED_BUTTONS.
+--   Minimize ALT+M or Super+H   Maximize Super+Up   Half screen Super+Left/Right
+-- Windows value was 'INTEGRATED_BUTTONS|RESIZE'.
+config.window_decorations = 'NONE'
 config.integrated_title_button_style = 'Windows'
 config.integrated_title_buttons = { 'Hide', 'Maximize', 'Close' }
 -- Resting color of those three glyphs. Default 'Auto' computes its own (white
@@ -157,7 +182,7 @@ config.window_frame = {
   -- Consolas to match the terminal (WezTerm's default here is proportional
   -- Roboto). Symbols Nerd Font Mono behind it carries the agent icons.
   font = wezterm.font_with_fallback { 'Consolas', 'Symbols Nerd Font Mono' },
-  font_size = 11.0,                    -- Windows default is 10
+  font_size = 12.0,                    -- Linux 2026-10-30; Windows was 11
   active_titlebar_bg = '#171817',      -- the bar itself, focused
   inactive_titlebar_bg = '#171817',    -- and unfocused -- same, no flicker
 
@@ -203,18 +228,20 @@ config.initial_rows = 42
 -- AGENT_LOOKS: one line per agent, all of them in this one place. An agent
 -- with no line gets a plain dot, in a color picked from its own name.
 --
--- LOADING THIS FILE READS NOTHING BUT THIS FILE. The agent files sit across
--- the WSL bridge (\\wsl.localhost), and WezTerm holds its config lock for the
--- whole of a load -- the lock every window takes to draw (config/src/lib.rs,
--- nightly cab25161). A bridge that stalls during a reload would freeze the
--- whole process. So the roster is read when a picker opens -- ALT+A,
--- ALT+SHIFT+A, ALT+R -- by wezterm.glob, which runs on a worker thread: a
--- slow bridge delays the picker, never the window. Read once per load; after
--- adding an agent, CTRL+SHIFT+R and the next picker sees it.
+-- LOADING THIS FILE READS NOTHING BUT THIS FILE. WezTerm holds its config
+-- lock for the whole of a load -- the lock every window takes to draw
+-- (config/src/lib.rs, nightly cab25161). So the roster is read when a picker
+-- opens -- ALT+A, ALT+SHIFT+A, ALT+R -- by wezterm.glob, on a worker thread.
+-- On Windows that kept a stalled WSL bridge from freezing the window; on
+-- Linux the files are local, and the rule costs nothing. Read once per load;
+-- after adding an agent, CTRL+SHIFT+R and the next picker sees it.
+--
+-- LINUX 2026-10-30: plain /home/bm paths. On Windows these were
+-- \\wsl.localhost\Ubuntu-24.04\home\bm\ with backslashes.
 -- ===========================================================================
-local WSL_HOME = '\\\\wsl.localhost\\Ubuntu-24.04\\home\\bm\\'
-local WSL = WSL_HOME .. 'repos\\'
-local AGENTS_GLOB = WSL .. '*\\.claude\\agents\\*.md'
+local HOME_DIR = wezterm.home_dir .. '/'
+local REPOS_DIR = HOME_DIR .. 'repos/'
+local AGENTS_GLOB = REPOS_DIR .. '*/.claude/agents/*.md'
 
 -- Repos that live in ~ itself, not ~/repos. Read the same way: every agent
 -- in the repo's .claude/agents appears as "<repo>/<agent>" and starts in
@@ -738,14 +765,14 @@ local function read_roster()
   end
 
   for _, repo in ipairs(HOME_REPOS) do
-    for _, path in ipairs(glob(WSL_HOME .. repo .. '\\.claude\\agents\\*.md')) do
+    for _, path in ipairs(glob(HOME_DIR .. repo .. '/.claude/agents/*.md')) do
       local name = path:match('([^/\\]+)%.md$')
       if name then add_claude(roster, repo .. '/' .. name, repo, name) end
     end
   end
 
   local codex_repos = {}
-  for _, path in ipairs(glob(WSL .. '*\\.codex\\config.toml')) do
+  for _, path in ipairs(glob(REPOS_DIR .. '*/.codex/config.toml')) do
     local repo = path:match('repos[/\\]([^/\\]+)[/\\]%.codex[/\\]config%.toml$')
     if repo then codex_repos[repo] = true end
   end
@@ -775,7 +802,7 @@ local function pick_agent(title, which, place)
   return wezterm.action_callback(function(window, pane)
     local roster = ROSTER or read_roster()
     if #roster.choices == 0 then
-      complain(window, 'No agents found under ~/repos -- is WSL up?')
+      complain(window, 'No agents found under ~/repos')
       return
     end
     ROSTER = roster
@@ -928,8 +955,10 @@ local NAME_WINDOW = wezterm.action.PromptInputLine {
 -- On 20240203 `split-pane --move-pane-id` could kill panes; the nightly
 -- fixed it (changelog, #6028).
 -- ===========================================================================
-local WEZTERM_DIR = wezterm.executable_dir or 'C:\\Program Files\\WezTerm'
-local WEZTERM_EXE = WEZTERM_DIR .. '\\wezterm.exe'
+-- LINUX 2026-10-30: /usr/bin from the .deb, with / and no .exe. On Windows
+-- these were C:\Program Files\WezTerm and wezterm.exe.
+local WEZTERM_DIR = wezterm.executable_dir or '/usr/bin'
+local WEZTERM_EXE = WEZTERM_DIR .. '/wezterm'
 
 -- The last line of a CLI's stderr: the error itself, without the log prefix.
 -- A server-side refusal reads "... reason: "Error: pane_id 7 invalid" ...";
@@ -998,7 +1027,7 @@ end)
 -- ===========================================================================
 local NEW_WINDOW = wezterm.action_callback(function(window, pane)
   local ok, err = pcall(wezterm.background_child_process, {
-    WEZTERM_DIR .. '\\wezterm-gui.exe', 'start', '--always-new-process',
+    WEZTERM_DIR .. '/wezterm-gui', 'start', '--always-new-process',
   })
   if not ok then
     complain(window, 'New window failed: ' .. last_line(err))
@@ -1009,6 +1038,12 @@ end)
 -- window to a running process. The pinned shortcuts already pass the flag.
 -- Since 20220101.
 config.default_gui_startup_args = { 'start', '--always-new-process' }
+
+-- Closing a tab or pane always asks first. The default list (bash, sh, zsh,
+-- ...) closes a plain shell silently. On Windows every pane ran WSL, which
+-- isn't on that list, so it always asked. LINUX 2026-10-30, at Michael's
+-- word: empty, so Linux asks every time too. Since 20210404.
+config.skip_close_confirmation_for_processes_named = {}
 
 -- ===========================================================================
 -- KEYS -- ALT ("Option") is the house modifier.
@@ -1109,6 +1144,10 @@ config.keys = {
   -- ALT+SHIFT+N: name this window, for the taskbar. See WINDOW TITLES.
   { key = 'n', mods = 'ALT|SHIFT', action = NAME_WINDOW },
   { key = 'N', mods = 'ALT|SHIFT', action = NAME_WINDOW },
+  -- ALT+M minimize. LINUX 2026-10-30: under X11 WezTerm's Hide is an empty
+  -- function (window/src/os/x11/window.rs, cab25161), so GNOME does it:
+  -- wm.keybindings minimize = Super+H, Alt+M. GNOME takes the key first;
+  -- this line only matters on Windows.
   { key = 'm', mods = 'ALT', action = act.Hide },
 }
 
