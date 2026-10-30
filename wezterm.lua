@@ -673,12 +673,23 @@ local function add_agent(roster, key, dir, fresh, resume)
   -- bash -lc is non-interactive, so PROMPT_COMMAND never runs and neither
   -- report would happen on its own -- and Claude Code can hold the pane
   -- for hours without ever drawing a prompt.
+  --
+  -- Each agent runs in its own systemd scope, agent-<repo-agent>-<pid>.scope
+  -- (celox, 2026-10-30, at Michael's word). systemd-oomd kills a whole scope
+  -- at a time, and without this every WezTerm window's agents share one, so
+  -- one kill would end the whole fleet. systemd-run --scope becomes the agent:
+  -- same pid, same terminal, and its exit code comes back. The pid is this
+  -- bash -lc's, which keeps the name unique. There's no `||` fallback: a
+  -- fallback would relaunch an agent that exited non-zero. The
+  -- `exec bash -l` tail stays in WezTerm's scope.
+  local unit = (key:gsub('[^%w_.%-]', '-'))
   local function argv_for(command)
     return { '/bin/bash', '-lc', string.format(
       "printf '\\033]1337;SetUserVar=wtagent=%%s\\007' \"$(printf '%%s' '%s' | base64 -w0)\"; "
         .. "cd ~/%s && printf '\\033]7;file://%%s%%s\\007' \"$HOSTNAME\" \"$PWD\" && "
+        .. 'systemd-run --user --scope --quiet --collect --unit="agent-%s-$$" -- '
         .. '%s; exec bash -l',
-      key, dir, command) }
+      key, dir, unit, command) }
   end
   roster.fresh[key] = argv_for(fresh)
   roster.resume[key] = argv_for(resume)
