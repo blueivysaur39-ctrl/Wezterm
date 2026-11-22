@@ -1290,6 +1290,23 @@ local NEW_WINDOW = wezterm.action_callback(function(window, pane)
   end
 end)
 
+-- ALT+SHIFT+W: close this whole window. 2026-10-31, at Michael's word.
+-- WezTerm has no close-window action (keyassignment index), so this is
+-- QuitApplication: it ends this process, and each window is its own
+-- process, so only this window goes. It asks first
+-- (window_close_confirmation, default AlwaysPrompt; termwindow/mod.rs,
+-- cab25161). If this process somehow holds more than one window, it refuses
+-- rather than take the others down; Alt+F4 still closes just one.
+local CLOSE_WINDOW = wezterm.action_callback(function(window, pane)
+  local count = #wezterm.mux.all_windows()
+  if count > 1 then
+    complain(window, 'This process has ' .. count
+      .. ' windows; ALT+SHIFT+W would close them all. Use Alt+F4.')
+    return
+  end
+  window:perform_action(wezterm.action.QuitApplication, pane)
+end)
+
 -- A bare launch of wezterm-gui.exe (no arguments) would otherwise hand its
 -- window to a running process. The pinned shortcuts already pass the flag.
 -- Since 20220101.
@@ -1400,6 +1417,9 @@ config.keys = {
   -- ALT+SHIFT+N: name this window, for the taskbar. See WINDOW TITLES.
   { key = 'n', mods = 'ALT|SHIFT', action = NAME_WINDOW },
   { key = 'N', mods = 'ALT|SHIFT', action = NAME_WINDOW },
+  -- ALT+SHIFT+W: close this whole window (asks first). ALT+W closes a tab.
+  { key = 'w', mods = 'ALT|SHIFT', action = CLOSE_WINDOW },
+  { key = 'W', mods = 'ALT|SHIFT', action = CLOSE_WINDOW },
   -- ALT+M minimize. LINUX 2026-10-30: under X11 WezTerm's Hide is an empty
   -- function (window/src/os/x11/window.rs, cab25161), so GNOME does it:
   -- wm.keybindings minimize = Super+H, Alt+M. GNOME takes the key first;
