@@ -529,6 +529,24 @@ local EXTRA_ICONS = {
   brain = '\u{f09d1}',          -- md
   snowflake = '\u{f0717}',      -- md
   microscope = '\u{f0654}',     -- md
+  airplane_landing = '\u{f05d4}', -- md; proven to draw 2026-11-01 on Linux
+  crystal_ball = '\u{f0b2f}',   -- md; these three proven 2026-11-02
+  torch = '\u{f1606}',          -- md
+  radar = '\u{f0437}',          -- md
+  pirate = '\u{f0a08}',         -- md; proven 2026-11-02
+  ghost = '\u{f02a0}',          -- md; proven 2026-11-02
+  incognito = '\u{f05f9}',      -- md; proven 2026-11-09
+  pen_ruler = '\u{ee76}',       -- fa; proven 2026-11-10
+  strategy = '\u{f11d6}',       -- md; proven 2026-11-12
+  feather = '\u{f06d3}',        -- md; proven 2026-11-16
+  spear = '\u{f1845}',          -- md; proven 2026-11-16
+  sunrise = '\u{f059c}',        -- md weather_sunset_up; proven 2026-11-16
+  pistol = '\u{f0703}',         -- md; proven 2026-11-17
+  steering = '\u{f04d4}',       -- md; proven 2026-11-16
+  scale_balance = '\u{f05d1}',  -- md; codepoint from glyphnames.json 2026-11-18
+  multiplication_box = '\u{f0383}', -- md; built-in font draws it (ls-fonts 2026-11-19)
+  police_badge = '\u{f1167}',   -- md; built-in font draws it (ls-fonts 2026-11-19)
+  building_columns = '\u{f19c}', -- fa; built-in font draws it (ls-fonts 2026-11-20)
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -581,13 +599,67 @@ local AGENT_LOOKS = {
   -- Odin's raven of memory: the system's memory. Ice, the blue sheen on a
   -- raven's black -- and the widest gap left on this bar, 2026-10-22.
   ['Gungnir/muninn']           = { icon = 'bird',            color = '#65e4e9' },
+  -- Codex, 2026-11-02. Gungnir's independent reviewer: a cipher's key, for
+  -- the read that opens a plan to the machine. Pale green, the widest gap
+  -- left (dE 20.5, nearest Ark/aramaki).
+  ['Gungnir/cypher']           = { icon = 'key',             color = '#c8ec8f' }, -- codex
 
-  ['HALO/orbital']             = { icon = 'telescope',       color = 'cyan' },
+  -- Codex. Foe Hammer, the Pelican pilot: she brings it in to land, and
+  -- HALO's work is landing data safely. Fuchsia pink, the widest gap left
+  -- among the pinks (CIELAB dE 21, nearest Ark/gendo), inactive contrast
+  -- 3.31, measured 2026-11-01.
+  -- Muse, 2026-11-16, HALO's Foreman on Muse. Dawn is first light: the sun
+  -- rising. Slate blue, his ask: the grey-blue sky before the sun is up.
+  -- The widest gap among the blue-greys (dE 18.9, nearest SEELE_02/anvil),
+  -- contrast 4.1. Was rose, then two dusk bronzes -- too close to hoplite
+  -- beside it, his eye, 2026-11-16.
+  ['HALO/dawn']                = { icon = 'sunrise',         color = '#7c87bf' }, -- muse
+  ['HALO/foehammer']          = { icon = 'airplane-landing', color = '#fc70fe' }, -- codex
+  -- 2026-11-16, HALO's Foreman. The hoplite fought with the dory, his
+  -- spear. Bronze, the hoplite's armour: the widest gap among the bronzes
+  -- that still reads unfocused (dE 22.4, nearest Ark/aramaki), contrast 4.6.
+  ['HALO/hoplite']             = { icon = 'spear',           color = '#b28f50' },
+  ['HALO/orbital']            = { icon = 'telescope',       color = 'cyan' },
   ['HALO/reaper']              = { icon = 'squirrel',        color = 'yellow' },
 
   ['Magi_1/balthasar-2']       = { icon = 'bold',            color = 'blue' },
   ['Magi_1/casper-3']          = { icon = 'remote',          color = 'magenta' },
   ['Magi_1/melchior-1']        = { icon = 'beaker',          color = 'green' },
+
+  -- Nerv_04, the oracle ground, 2026-11-02. Colours measured in CIELAB
+  -- against the whole bar, picked one after another so the three keep
+  -- apart too.
+  -- 3jane commands an oracle that forecasts before the world answers: a
+  -- crystal ball. Periwinkle, the gap among the violets (dE 18, nearest
+  -- Ghostline_02/0xWIRE). Whitened 2026-11-19, his ask: #a8adfc was hard to
+  -- see on the grey plate. Now #c3bdff, contrast 6.7 -> 8.0. Periwinkle
+  -- can't get lighter without going paler, so the gap fell to 11.9
+  -- (nearest Nerv_Branch01/balthasar-5); 31.6 from kusanagi beside her.
+  ['Nerv_04/3jane']            = { icon = 'crystal-ball',    color = '#c3bdff' },
+  -- The hand that lights the spark: a torch, not a flame (four tabs already
+  -- carry the flame). Torch orange (dE 18, nearest Gungnir/celox).
+  ['Nerv_04/fire-starter']     = { icon = 'torch',           color = '#ff893c' },
+  -- The observer: Kalman filters were made for tracking, radar their
+  -- classic home. Radar-screen green, the widest gap left (dE 30).
+  ['Nerv_04/kalman']           = { icon = 'radar',           color = '#6efd55' },
+  -- 2026-11-09, the Opus Faktor. Was incognito (the Major under thermoptic
+  -- camouflage); since 2026-11-19 she carries togusa's pistol, his ask.
+  -- Her hair's lilac, nudged toward purple the same day, his ask: #ffa5f7
+  -- -> #f69fff (dE 7.8), gap 16.3 (nearest Nerv_Branch01/casper-6, was
+  -- 17.3), contrast 7.5. Further purple runs into casper-6 and 0xWIRE.
+  ['Nerv_04/kusanagi']         = { icon = 'pistol',          color = '#f69fff' },
+  -- Codex succession. Puppetmaster carries the gold ghost to the trade ground.
+  ['Nerv_04/logicoma-1']       = { icon = 'gear',             color = '#80c4cc' },
+  -- 2026-11-17, the Foreman, "the Legwork". Was the pistol; it went to
+  -- kusanagi 2026-11-19. Togusa is the ex-cop of Section 9: a police badge.
+  -- Cartridge brass, the widest gap left that isn't a green beside
+  -- kalman's (dE 20.5, nearest Nerv_Branch01/tomcat), contrast 6.1.
+  ['Nerv_04/togusa']           = { icon = 'police-badge',    color = '#bfac00' },
+  -- 2026-11-18, the Foreman. A Lyapunov function proves a system settles to
+  -- equilibrium: a balance scale. Violet, the widest gap left that still
+  -- reads on an inactive tab (dE 28.5, nearest HALO/foehammer), contrast 4.0.
+  ['Nerv_05/lyapunov']         = { icon = 'scale-balance',   color = '#a46afb' },
+  ['Nerv_05/puppetmaster']     = { icon = 'ghost',           color = '#f2e264' }, -- codex
 
   ['Nerv_Branch01/hopper']     = { icon = 'bug',             color = 'cyan' },
   ['Nerv_Branch01/knox']       = { icon = 'anchor',          color = 'yellow' },
@@ -618,10 +690,16 @@ local AGENT_LOOKS = {
 
   ['Nerv_HQ/alaya']            = { icon = 'book',            color = 'blue' },
   ['Nerv_HQ/kanuka']           = { icon = 'rocket',          color = 'green' },
-  ['Nerv_HQ/ritsuko']          = { icon = 'flame',           color = 'magenta' },
 
   ['Pribnow_Box/alice']        = { icon = 'cube',            color = 'blue' },
-  ['Pribnow_Box/anaheim']      = { icon = 'tools',           color = 'green' },
+  -- Azure's big A, the icon he had in Cursor, 2026-11-03. Was 'tools'.
+  ['Pribnow_Box/anaheim']      = { icon = 'azure',           color = 'green' }, -- codex since 2026-11-03
+  -- 2026-11-16, the Foreman: "the Helm", who drives the Simulation Chamber
+  -- along its course. A steering wheel (sampson already has the ship's
+  -- wheel). Rose, the widest gap left outside the greens (dE 22.1, nearest
+  -- Project2503/neuromancer), contrast 4.6 -- a green sat farther out, but
+  -- would have stood beside anaheim's.
+  ['Pribnow_Box/mirai']        = { icon = 'steering',        color = '#f2618d' },
 
   -- Caliper, Metron's twin: a span between two jaws, the
   -- dimension line. Copper, the instrument-maker's metal -- and the widest
@@ -634,11 +712,24 @@ local AGENT_LOOKS = {
   ['Project2503/neuromancer']  = { icon = 'brain',           color = '#fc82c7' }, -- codex
   ['Project2503/wintermute']   = { icon = 'snowflake',       color = '#b1e4b3' },
 
+  -- 2026-11-19, the Foreman, launched from his Instruktion. Karatsuba's
+  -- trick is a faster multiplication: a times sign, boxed so it can't pass
+  -- for the tab's close x. Leaf green, a slight step from the plain green
+  -- his dot wore (dE 13.7 from #80d467), and 24+ from every other color on
+  -- the bar (nearest serina/serina), 27 from vernier beside him.
+  -- Inactive contrast 5.6.
+  ['Project2505/karatsuba']    = { icon = 'multiplication-box', color = '#64b838' },
+
   -- Metron, Greek for measure: a ruler. The rose was measured too -- of every
   -- color that stays readable on an unfocused tab, the one farthest (CIELAB)
   -- from all the others on this bar, 2026-10-13. Moved from Project2501,
   -- 2026-10-23.
   ['Project2505/metron']       = { icon = 'symbol-ruler',    color = '#fa99b7' }, -- codex
+  -- 2026-11-10, the Claude Faktor beside metron. The terminal pen, and a
+  -- vernier is the fine scale that reads between a ruler's marks: pen and
+  -- ruler. Sage green, the widest gap left (dE 19.4, nearest
+  -- AAA_Wunder/wildcat). Her subagents parseval and ligature get no line.
+  ['Project2505/vernier']      = { icon = 'pen-ruler',       color = '#73b971' },
 
   ['S2_Engine/alkahest']       = { icon = 'flame',           color = 'red' },
   ['S2_Engine/amestris']       = { icon = 'crown',           color = '#6f8ff5' }, -- Achaemenid lapis
@@ -670,6 +761,33 @@ local AGENT_LOOKS = {
   ['Tiferet/shamsiel']         = { icon = 'sun',             color = 'yellow' },
 
   ['Viper/viper']              = { icon = 'snake',           color = 'cyan' },
+
+  -- Codex, 2026-11-20, Vist_Foundation's Chair: a temple front, Minerva's
+  -- temple and the Foundation both (the owl went first, his ask). Taupe, his
+  -- keep: of the colors that read on the grey plate (contrast 5.0), the
+  -- muted one farthest from the bar (dE 23.5, nearest Project2502/caliper).
+  ['Vist_Foundation/minerva']  = { icon = 'building-columns', color = '#a89888' }, -- codex
+
+  -- Codex, in ~/corsair, 2026-11-02. A corsair is a privateer before she is
+  -- an F4U, and the bar already flies two aircraft: a pirate. The F4U's sea
+  -- blue was the obvious colour, but the blues are full (dE 14 from
+  -- Ghostline_02/bluebox). Coral red is tied for the widest gap left
+  -- (dE 20.5, nearest Gungnir/centurion).
+  ['corsair/corsair']          = { icon = 'pirate',          color = '#fc8687' }, -- codex
+
+  -- In ~/ritsuko since 2026-11-08; was Nerv_HQ/ritsuko. Same look.
+  ['ritsuko/ritsuko']          = { icon = 'flame',           color = 'magenta' },
+
+  -- Muse, in ~/serina, 2026-11-16: the Muse side's Instruktion author, so a
+  -- quill. Emerald, his ask, and the widest gap among the greens (dE 21.4,
+  -- nearest Project2505/vernier), inactive contrast 5.0. The darker teal
+  -- #158c8c sits in a wider gap (dE 25.9) but reads dim when unfocused (3.4).
+  ['serina/serina']            = { icon = 'feather',         color = '#00b25f' }, -- muse
+
+  -- Gemini (agy), 2026-11-12, the first. Sumeragi is Celestial Being's
+  -- tactical forecaster, who draws the plan before the sortie: a play
+  -- diagram. Mint, the widest gap left (dE 18.5, nearest AAA_Wunder/wildcat).
+  ['sumeragi/sumeragi']        = { icon = 'strategy',        color = '#6bfb90' }, -- gemini
 
   -- No line yet (plain dot): Pribnow_Box/marker.
 }
