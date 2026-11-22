@@ -247,25 +247,97 @@ local AGENTS_GLOB = REPOS_DIR .. '*/.claude/agents/*.md'
 -- in the repo's .claude/agents appears as "<repo>/<agent>" and starts in
 -- ~/<repo>. One glob each. Gungnir is celox's, since 2026-10-18 -- before
 -- that he was a user-level agent, "universal/celox", started in ~/repos.
-local HOME_REPOS = { 'Gungnir' }
+-- corsair is Corsair's (Codex), since 2026-11-02. ritsuko moved out of
+-- ~/repos/Nerv_HQ into ~/ritsuko on 2026-11-08. sumeragi is the first
+-- Gemini seat (see GEMINI_SEATS), since 2026-11-12. serina is the first Muse
+-- seat (see MUSE_SEATS), since 2026-11-16.
+local HOME_REPOS = { 'Gungnir', 'corsair', 'ritsuko', 'serina', 'sumeragi' }
 
 -- Codex seats: one resident per repo, defined by that repo's
 -- .codex/config.toml. Plain `codex` started in the repo becomes them -- there
 -- is no per-agent flag -- so the key names the resident and its repo. Listed
--- only while that config.toml exists. ALT+R runs `codex resume`, whose
--- picker shows this repo's sessions.
+-- only while that config.toml exists, in ~/repos/<repo> or, for a repo in
+-- HOME_REPOS, in ~/<repo>. ALT+R runs `codex resume`, whose picker shows
+-- this repo's sessions.
 local CODEX_SEATS = {
   'AAA_Wunder/sears',
   'Ark/aramaki',
   'Ghostline_02/0xWIRE',
+  'HALO/foehammer',
+  'Nerv_04/logicoma-1',
+  'Nerv_05/puppetmaster',
   'Nerv_Branch01/tomcat',
   'Nerv_Branch02/coke',
+  'Pribnow_Box/anaheim',
   'Project2502/caliper',
   'Project2503/neuromancer',
   'Project2505/metron',
   'SEELE_02/anvil',
   'SEELE_03/klinker',
   'SEELE_04/flask',
+  'Vist_Foundation/minerva',
+  'Gungnir/cypher',
+  'corsair/corsair',
+}
+
+-- Gemini seats, on Google's Antigravity CLI (`agy`, ~/.local/bin), since
+-- 2026-11-12. Each is a named agent: `agy --project <repo> --agent <name>`,
+-- the project the repo's name in lowercase. agy does not pick a project from
+-- the folder it starts in; without --project every seat shares one
+-- default-cli-project and its permissions. The project is
+-- ~/.gemini/config/projects/<repo>.json (sumeragi's ruling, 2026-11-12). Its file
+-- .agents/agents/<name>.md (or <name>/agent.md) in its repo, found the same
+-- way as a Codex seat's repo. Listed only while that file exists. Listed by
+-- name, not globbed, so a repo's Gemini subagents stay off the list.
+-- agy has no flag that opens its resume picker (that is /resume, inside), so
+-- ALT+R runs `--continue`: the most recent conversation in that repo
+-- (agy 1.5.7 --help and changelog).
+-- Every agy launch carries AGY_CLI_DISABLE_ESCAPE_SEQUENCE_OPTIMIZATIONS=1,
+-- agy's conservative drawing mode (on its own only in Google Cloud Shell). It
+-- stops the cursor-shortcut escapes that garbled WezTerm in agy's full-screen
+-- (altscreen) mode; with it, full-screen draws clean (Michael, 2026-11-12, on
+-- 20260929-043349-cab25161). Undocumented: sumeragi found it in the agy 1.5.7
+-- binary. Set through `env`, since systemd-run takes the first word after `--`
+-- as the program and a bare VAR=1 there would not run.
+local GEMINI_SEATS = {
+  'sumeragi/sumeragi',
+}
+
+-- Muse seats, on Muse Code (`muse`, ~/.local/bin), since 2026-11-16. Like
+-- Codex, a seat is its repo: muse takes no agent flag, and plain `muse`
+-- started in the repo boots the resident from .muse/<name>.md (delivered by
+-- the repo's .muse/hooks.json). Listed only while that file exists, in
+-- ~/repos/<repo> or, for a repo in HOME_REPOS, in ~/<repo>. ALT+R runs
+-- `muse resume`, which with no argument opens this workspace's session
+-- picker (muse 1.4.20 resume --help).
+local MUSE_SEATS = {
+  'HALO/dawn',
+  'serina/serina',
+}
+
+-- Claude seats booted from an Instruktion, not as an --agent, since
+-- 2026-11-19 (Project2505 first). The seat's file is
+-- .claude/instruktion/<name>.md, appended to Claude Code's own system prompt,
+-- so the session still reads the repo's CLAUDE.md, subagents and skills.
+-- Its memory is .claude/agent-memory/<name> via --settings
+-- autoMemoryDirectory; the same --settings sets outputStyle "Proactive" (a
+-- built-in, case-sensitive; any other spelling silently gives the default).
+-- The --agent seats don't get it. Model and effort are per seat, so they are
+-- listed here. Found the same way as a Codex seat's repo; listed only while the
+-- Instruktion exists. If the repo also has .claude/agents/<name>.md, this
+-- launch wins. ALT+R passes the same flags with --resume: the system prompt
+-- snapshot replays as-is on resume, but is re-rendered after a compaction
+-- and then needs the file again.
+local CLAUDE_SEATS = {
+  ['HALO/orbital']          = { model = 'fable', effort = 'max' },    -- Director
+  ['HALO/reaper']           = { model = 'opus',  effort = 'xhigh' },  -- Foreman
+  ['Nerv_04/kusanagi']     = { model = 'opus',  effort = 'xhigh' },  -- Opus Faktor, 2026-11-19
+  ['Nerv_05/lyapunov']      = { model = 'sonnet', effort = 'xhigh' }, -- Foreman, 2026-11-19
+  ['Pribnow_Box/mirai']     = { model = 'opus',  effort = 'xhigh' },  -- Foreman
+  ['Project2505/karatsuba'] = { model = 'opus',  effort = 'xhigh' },  -- Foreman
+  ['Project2505/vernier']   = { model = 'fable', effort = 'xhigh' },  -- Director
+  ['Viper/viper']           = { model = 'opus',  effort = 'xhigh' },  -- WezTerm, 2026-11-22
+  ['ritsuko/ritsuko']       = { model = 'fable', effort = 'max' },
 }
 
 -- Colors by name -- the same hexes as the palette above.
@@ -659,7 +731,8 @@ end
 
 -- One agent into the roster. `key` is "repo/agent", `dir` is the folder under
 -- ~ it starts in; `fresh` and `resume` are the two command lines that start
--- it -- `claude --agent x` / `... --resume`, or `codex` / `codex resume`.
+-- it -- `claude --agent x` / `... --resume`, `codex` / `codex resume`, or
+-- `agy --project r --agent x` / `... --continue`.
 --   roster.fresh   "repo/agent" -> argv to spawn it
 --   roster.resume  "repo/agent" -> argv to spawn it at its resume list
 --   roster.choices { { id = "repo/agent", label = "repo  agent" } }
@@ -691,9 +764,12 @@ local function add_agent(roster, key, dir, fresh, resume)
         .. '%s; exec bash -l',
       key, dir, unit, command) }
   end
+  -- A key seen twice keeps one line in the picker; the later launch wins.
+  if not roster.fresh[key] then
+    table.insert(roster.choices, { id = key, label = (key:gsub('/', '  ', 1)) })
+  end
   roster.fresh[key] = argv_for(fresh)
   roster.resume[key] = argv_for(resume)
-  table.insert(roster.choices, { id = key, label = (key:gsub('/', '  ', 1)) })
 end
 
 -- A fresh session is born named after its agent -- `--name` writes the same
@@ -782,15 +858,66 @@ local function read_roster()
     end
   end
 
-  local codex_repos = {}
+  -- repo -> the folder under ~ its Codex seat starts in. A HOME_REPOS repo
+  -- is looked for in ~/<repo>.
+  local codex_dirs = {}
   for _, path in ipairs(glob(REPOS_DIR .. '*/.codex/config.toml')) do
     local repo = path:match('repos[/\\]([^/\\]+)[/\\]%.codex[/\\]config%.toml$')
-    if repo then codex_repos[repo] = true end
+    if repo then codex_dirs[repo] = 'repos/' .. repo end
+  end
+  for _, repo in ipairs(HOME_REPOS) do
+    if #glob(HOME_DIR .. repo .. '/.codex/config.toml') > 0 then
+      codex_dirs[repo] = repo
+    end
   end
   for _, key in ipairs(CODEX_SEATS) do
     local repo = key:match('^(.-)/')
-    if repo and codex_repos[repo] then
-      add_agent(roster, key, 'repos/' .. repo, 'codex', 'codex resume')
+    local dir = repo and codex_dirs[repo]
+    if dir then add_agent(roster, key, dir, 'codex', 'codex resume') end
+  end
+
+  -- Gemini: the same folders as Codex, ~/repos/<repo> or ~/<repo>.
+  local home = {}
+  for _, repo in ipairs(HOME_REPOS) do home[repo] = true end
+  for _, key in ipairs(GEMINI_SEATS) do
+    local repo, name = key:match('^(.-)/(.+)$')
+    if repo then
+      local dir = home[repo] and repo or ('repos/' .. repo)
+      local file = HOME_DIR .. dir .. '/.agents/agents/' .. name
+      if #glob(file .. '.md') > 0 or #glob(file .. '/agent.md') > 0 then
+        local agy = 'env AGY_CLI_DISABLE_ESCAPE_SEQUENCE_OPTIMIZATIONS=1 agy --project '
+          .. repo:lower() .. ' --agent ' .. name
+        add_agent(roster, key, dir, agy, agy .. ' --continue')
+      end
+    end
+  end
+
+  -- Muse: the same folders again; the seat file is .muse/<name>.md.
+  for _, key in ipairs(MUSE_SEATS) do
+    local repo, name = key:match('^(.-)/(.+)$')
+    if repo then
+      local dir = home[repo] and repo or ('repos/' .. repo)
+      if #glob(HOME_DIR .. dir .. '/.muse/' .. name .. '.md') > 0 then
+        add_agent(roster, key, dir, 'muse', 'muse resume')
+      end
+    end
+  end
+
+  -- Claude seats from an Instruktion. Absolute paths, as the seat's own
+  -- launch line has them; --settings is JSON in single quotes for bash -lc.
+  for key, seat in pairs(CLAUDE_SEATS) do
+    local repo, name = key:match('^(.-)/(.+)$')
+    if repo then
+      local dir = home[repo] and repo or ('repos/' .. repo)
+      local root = HOME_DIR .. dir .. '/.claude/'
+      local file = root .. 'instruktion/' .. name .. '.md'
+      if #glob(file) > 0 then
+        local claude = string.format(
+          "claude --model %s --effort %s --settings '{\"autoMemoryDirectory\":\"%s\",\"outputStyle\":\"Proactive\"}'"
+            .. ' --append-system-prompt-file %s',
+          seat.model, seat.effort, root .. 'agent-memory/' .. name, file)
+        add_agent(roster, key, dir, claude .. ' --name ' .. name, claude .. ' --resume')
+      end
     end
   end
 
