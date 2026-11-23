@@ -263,6 +263,7 @@ local CODEX_SEATS = {
   'AAA_Wunder/sears',
   'Ark/aramaki',
   'Ghostline_02/0xWIRE',
+  'Ghostline_03/aldus',         -- Director, 2026-11-23
   'HALO/foehammer',
   'Nerv_04/logicoma-1',
   'Nerv_05/puppetmaster',
@@ -272,12 +273,25 @@ local CODEX_SEATS = {
   'Project2502/caliper',
   'Project2503/neuromancer',
   'Project2505/metron',
+  'Project2506/huygens',        -- Director, 2026-11-23
   'SEELE_02/anvil',
   'SEELE_03/klinker',
   'SEELE_04/flask',
   'Vist_Foundation/minerva',
   'Gungnir/cypher',
   'corsair/corsair',
+}
+
+-- Codex seats with their own launcher, since 2026-11-23: a second Codex seat
+-- in a repo that already has its resident. The repo's executable
+-- .codex/<name> reads .codex/<name>.toml, moves to the repo and execs
+-- `codex -c model=... -c developer_instructions=...` with any further
+-- arguments passed on, so ALT+R runs `.codex/<name> resume`. Started by its
+-- absolute path, the way Michael tested it. Found the same way as a Codex
+-- seat's repo; listed only while the launcher exists.
+local CODEX_LAUNCHERS = {
+  'Ghostline_03/caxton',        -- Foreman
+  'Project2506/gnomon',         -- Foreman
 }
 
 -- Gemini seats, on Google's Antigravity CLI (`agy`, ~/.local/bin), since
@@ -994,9 +1008,21 @@ local function read_roster()
     if dir then add_agent(roster, key, dir, 'codex', 'codex resume') end
   end
 
-  -- Gemini: the same folders as Codex, ~/repos/<repo> or ~/<repo>.
+  -- Codex seats with a launcher: the same folders, the file .codex/<name>.
   local home = {}
   for _, repo in ipairs(HOME_REPOS) do home[repo] = true end
+  for _, key in ipairs(CODEX_LAUNCHERS) do
+    local repo, name = key:match('^(.-)/(.+)$')
+    if repo then
+      local dir = home[repo] and repo or ('repos/' .. repo)
+      local launcher = HOME_DIR .. dir .. '/.codex/' .. name
+      if #glob(launcher) > 0 then
+        add_agent(roster, key, dir, launcher, launcher .. ' resume')
+      end
+    end
+  end
+
+  -- Gemini: the same folders as Codex, ~/repos/<repo> or ~/<repo>.
   for _, key in ipairs(GEMINI_SEATS) do
     local repo, name = key:match('^(.-)/(.+)$')
     if repo then
