@@ -561,6 +561,11 @@ local EXTRA_ICONS = {
   multiplication_box = '\u{f0383}', -- md; built-in font draws it (ls-fonts 2026-11-19)
   police_badge = '\u{f1167}',   -- md; built-in font draws it (ls-fonts 2026-11-19)
   building_columns = '\u{f19c}', -- fa; built-in font draws it (ls-fonts 2026-11-20)
+  -- md, 2026-11-23: each codepoint's glyph name read back from the bundled
+  -- font by `wezterm ls-fonts --text` (md-metronome, md-sun_clock, ...).
+  metronome = '\u{f07da}', sun_clock = '\u{f1a77}', angle_acute = '\u{f0937}',
+  saw_blade = '\u{f0e61}', movie_roll = '\u{f07de}', clock_digital = '\u{f0e97}',
+  dolphin = '\u{f18b4}', printer = '\u{f042a}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -605,6 +610,22 @@ local AGENT_LOOKS = {
   ['Ghostline_02/0xWIRE']      = { icon = 'plug',            color = '#e2b6fb' }, -- codex
   ['Ghostline_02/bluebox']     = { icon = 'pulse',           color = '#63b0fa' },
   ['Ghostline_02/vblank']      = { icon = 'vm',              color = '#68e9a5' },
+
+  -- Ghostline_03, 2026-11-23, film to tape to print. Each color is the
+  -- widest gap on the bar inside its theme's hue band, picked one after
+  -- another so the eight new seats (with Project2506's) keep apart too.
+  -- Telecine, the film transfer: a reel, in the orange of a negative's base
+  -- (dE 26.2, nearest Nerv_04/fire-starter, contrast 4.1). Timecode, the
+  -- frame's address: a digital clock, in a tape deck's VFD aqua (dE 22.9,
+  -- nearest AAA_Wunder/sears, contrast 10.3). Aldus Manutius's printer's
+  -- mark was the anchor and dolphin: the dolphin, in Adriatic blue (dE 17.4,
+  -- nearest HALO/dawn, contrast 4.0). Caxton, England's first printer: a
+  -- printer, in process magenta -- the widest gap on the bar (dE 29.9,
+  -- nearest HALO/foehammer, contrast 4.0).
+  ['Ghostline_03/aldus']       = { icon = 'dolphin',         color = '#4890c0' }, -- codex
+  ['Ghostline_03/caxton']      = { icon = 'printer',         color = '#f830b0' }, -- codex
+  ['Ghostline_03/telecine']    = { icon = 'movie-roll',      color = '#f85008' },
+  ['Ghostline_03/timecode']    = { icon = 'clock-digital',   color = '#08f8e0' },
 
   ['Gungnir/celox']            = { icon = 'terminal-bash',   color = '#f0a04b' },
   -- The fleet's supply line, commit to wheel to running process: a package.
@@ -744,6 +765,20 @@ local AGENT_LOOKS = {
   -- ruler. Sage green, the widest gap left (dE 19.4, nearest
   -- AAA_Wunder/wildcat). Her subagents parseval and ligature get no line.
   ['Project2505/vernier']      = { icon = 'pen-ruler',       color = '#73b971' },
+
+  -- Project2506, 2026-11-23, the instruments of a fix; measured with
+  -- Ghostline_03's, above. The sextant sights an angle: an acute angle, in
+  -- instrument brass (dE 19.3, nearest Nerv_04/togusa, contrast 4.1).
+  -- Ramsden's dividing engine cut the scale: a toothed blade, in brass's
+  -- verdigris (dE 23.2, nearest SEELE_04/flask, contrast 4.3). Huygens made
+  -- the pendulum clock: a metronome's pendulum, in the violet of the sky he
+  -- found Titan in (dE 18.6, nearest Nerv_Branch01/casper-6, contrast 4.1).
+  -- A gnomon casts a sundial's shadow: a sundial, in pale sunlight (dE 20.2,
+  -- nearest Nerv_Branch02/coke, contrast 12.2).
+  ['Project2506/gnomon']       = { icon = 'sun-clock',       color = '#f8f0c8' }, -- codex
+  ['Project2506/huygens']      = { icon = 'metronome',       color = '#a878c0' }, -- codex
+  ['Project2506/ramsden']      = { icon = 'saw-blade',       color = '#689880' },
+  ['Project2506/sextant']      = { icon = 'angle-acute',     color = '#a88810' },
 
   ['S2_Engine/alkahest']       = { icon = 'flame',           color = 'red' },
   ['S2_Engine/amestris']       = { icon = 'crown',           color = '#6f8ff5' }, -- Achaemenid lapis
