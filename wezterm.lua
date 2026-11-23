@@ -575,6 +575,7 @@ local EXTRA_ICONS = {
   saw_blade = '\u{f0e61}', movie_roll = '\u{f07de}', clock_digital = '\u{f0e97}',
   dolphin = '\u{f18b4}', printer = '\u{f042a}',
   penguin = '\u{f0ec0}', bow_tie = '\u{f0678}', routes = '\u{f046a}',
+  chess_knight = '\u{f0858}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -620,6 +621,12 @@ local AGENT_LOOKS = {
   -- the olive drab between the two -- muted for the read-only seat, as
   -- bowtie's is (dE 18.9, nearest Project2505/karatsuba), contrast 4.1.
   ['Armament_Grid/pathfinder'] = { icon = 'routes',          color = '#689830' },
+  -- Codex, Tactical, 2026-11-23. Sylia Stingray founded the Knight Sabers:
+  -- the chess knight. Her hardsuit's blue, his ask, sampled from his
+  -- screenshot (#2384b4) and lifted one step in lightness to read on the
+  -- grey plate (contrast 3.35 -> 4.27). Nearest Ghostline_02/bluebox,
+  -- dE 15.9; aldus gave up his Adriatic blue for it (was dE 6 away).
+  ['Armament_Grid/sylia']      = { icon = 'chess-knight',    color = '#2897ce' }, -- codex
   ['Armament_Grid/venator']    = { icon = 'move',            color = 'yellow' },
 
   ['Geburah/ritsuko-3']        = { icon = 'flame',           color = 'red' },
@@ -641,11 +648,12 @@ local AGENT_LOOKS = {
   -- (dE 26.2, nearest Nerv_04/fire-starter, contrast 4.1). Timecode, the
   -- frame's address: a digital clock, in a tape deck's VFD aqua (dE 22.9,
   -- nearest AAA_Wunder/sears, contrast 10.3). Aldus Manutius's printer's
-  -- mark was the anchor and dolphin: the dolphin, in Adriatic blue (dE 17.4,
-  -- nearest HALO/dawn, contrast 4.0). Caxton, England's first printer: a
+  -- mark was the anchor and dolphin: the dolphin, in Venetian lagoon teal
+  -- (dE 20.8, nearest Nerv_04/logicoma-1, contrast 4.4; was Adriatic blue
+  -- until Armament_Grid/sylia took that blue). Caxton, England's first printer: a
   -- printer, in process magenta -- the widest gap on the bar (dE 29.9,
   -- nearest HALO/foehammer, contrast 4.0).
-  ['Ghostline_03/aldus']       = { icon = 'dolphin',         color = '#4890c0' }, -- codex
+  ['Ghostline_03/aldus']       = { icon = 'dolphin',         color = '#10a0a0' }, -- codex
   ['Ghostline_03/caxton']      = { icon = 'printer',         color = '#f830b0' }, -- codex
   ['Ghostline_03/telecine']    = { icon = 'movie-roll',      color = '#f85008' },
   ['Ghostline_03/timecode']    = { icon = 'clock-digital',   color = '#08f8e0' },
