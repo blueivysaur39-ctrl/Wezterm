@@ -282,14 +282,22 @@ local CODEX_SEATS = {
   'corsair/corsair',
 }
 
--- Codex seats with their own launcher, since 2026-11-23: a second Codex seat
--- in a repo that already has its resident. The repo's executable
--- .codex/<name> reads .codex/<name>.toml, moves to the repo and execs
--- `codex -c model=... -c developer_instructions=...` with any further
--- arguments passed on, so ALT+R runs `.codex/<name> resume`. Started by its
--- absolute path, the way Michael tested it. Found the same way as a Codex
--- seat's repo; listed only while the launcher exists.
+-- Codex seats with their own launcher, since 2026-11-23: the repo's
+-- executable .codex/<name>, which picks its own folder and role and execs
+-- `codex` with any further arguments passed on, so ALT+R runs
+-- `.codex/<name> resume`. Project2506 and Ghostline_03's read
+-- .codex/<name>.toml and start in the repo, beside a plain-`codex` resident.
+-- Armament_Grid's start in a division folder, Tactical/ or Centcom/: the
+-- Directors as plain `codex` there, the Foremen through .codex/foreman. The
+-- tab is still told the repo root, so ALT+\\ splits from them land there,
+-- not in the division. Started by absolute path, the way Michael tested
+-- them. Found the same way as a Codex seat's repo; listed only while the
+-- launcher exists.
 local CODEX_LAUNCHERS = {
+  'Armament_Grid/emile',        -- Centcom Foreman
+  'Armament_Grid/noble-six',    -- Centcom Director / Foreman
+  'Armament_Grid/priss',        -- Tactical Foreman
+  'Armament_Grid/sylia',        -- Tactical Director / Foreman
   'Ghostline_03/caxton',        -- Foreman
   'Project2506/gnomon',         -- Foreman
 }
