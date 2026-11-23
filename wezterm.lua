@@ -566,6 +566,7 @@ local EXTRA_ICONS = {
   metronome = '\u{f07da}', sun_clock = '\u{f1a77}', angle_acute = '\u{f0937}',
   saw_blade = '\u{f0e61}', movie_roll = '\u{f07de}', clock_digital = '\u{f0e97}',
   dolphin = '\u{f18b4}', printer = '\u{f042a}',
+  penguin = '\u{f0ec0}', bow_tie = '\u{f0678}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -597,6 +598,15 @@ local AGENT_LOOKS = {
 
   ['Armament_Grid/hazop']      = { icon = 'radio-tower',     color = 'green' },
   ['Armament_Grid/misato']     = { icon = 'crosshairs',      color = 'red' },
+  -- Tactical, 2026-11-23: misato's two, in her red's family, each shifted
+  -- into a gap. Penpen, the Foreman, is the other resident of her quarters:
+  -- a penguin, in the vermilion of his crest (dE 19.8, nearest
+  -- Ghostline_03/telecine; 20.4 from misato), contrast 4.5. Bowtie, the
+  -- Berater, runs the bow-tie analysis -- threats, barriers, worst case: a
+  -- bow tie, in a muted rose for the quiet read-only seat (dE 21.0, nearest
+  -- Vist_Foundation/minerva), contrast 4.3.
+  ['Armament_Grid/bowtie']     = { icon = 'bow-tie',         color = '#b88088' },
+  ['Armament_Grid/penpen']     = { icon = 'penguin',         color = '#f86040' },
   ['Armament_Grid/venator']    = { icon = 'move',            color = 'yellow' },
 
   ['Geburah/ritsuko-3']        = { icon = 'flame',           color = 'red' },
