@@ -566,7 +566,7 @@ local EXTRA_ICONS = {
   metronome = '\u{f07da}', sun_clock = '\u{f1a77}', angle_acute = '\u{f0937}',
   saw_blade = '\u{f0e61}', movie_roll = '\u{f07de}', clock_digital = '\u{f0e97}',
   dolphin = '\u{f18b4}', printer = '\u{f042a}',
-  penguin = '\u{f0ec0}', bow_tie = '\u{f0678}',
+  penguin = '\u{f0ec0}', bow_tie = '\u{f0678}', routes = '\u{f046a}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -607,6 +607,11 @@ local AGENT_LOOKS = {
   -- Vist_Foundation/minerva), contrast 4.3.
   ['Armament_Grid/bowtie']     = { icon = 'bow-tie',         color = '#b88088' },
   ['Armament_Grid/penpen']     = { icon = 'penguin',         color = '#f86040' },
+  -- Centcom, 2026-11-23: hazop's green and venator's yellow. Pathfinder, the
+  -- Berater, walks a claim hop by hop to its outside witness: a route, in
+  -- the olive drab between the two -- muted for the read-only seat, as
+  -- bowtie's is (dE 18.9, nearest Project2505/karatsuba), contrast 4.1.
+  ['Armament_Grid/pathfinder'] = { icon = 'routes',          color = '#689830' },
   ['Armament_Grid/venator']    = { icon = 'move',            color = 'yellow' },
 
   ['Geburah/ritsuko-3']        = { icon = 'flame',           color = 'red' },
