@@ -265,6 +265,7 @@ local CODEX_SEATS = {
   'Ghostline_02/0xWIRE',
   'Ghostline_03/aldus',         -- Director, 2026-11-23
   'HALO/foehammer',
+  'Mint/wyon',                  -- Director / Foreman
   'Nerv_04/logicoma-1',
   'Nerv_05/puppetmaster',
   'Nerv_Branch01/tomcat',
@@ -277,6 +278,7 @@ local CODEX_SEATS = {
   'SEELE_02/anvil',
   'SEELE_03/klinker',
   'SEELE_04/flask',
+  'SEELE_05/savage',            -- Sovereign
   'Vist_Foundation/minerva',
   'Gungnir/cypher',
   'corsair/corsair',
@@ -576,6 +578,7 @@ local EXTRA_ICONS = {
   dolphin = '\u{f18b4}', printer = '\u{f042a}',
   penguin = '\u{f0ec0}', bow_tie = '\u{f0678}', routes = '\u{f046a}',
   chess_knight = '\u{f0858}',
+  dice_five = '\u{f01ce}', coins = '\u{ede8}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -691,6 +694,9 @@ local AGENT_LOOKS = {
   ['Magi_1/balthasar-2']       = { icon = 'bold',            color = 'blue' },
   ['Magi_1/casper-3']          = { icon = 'remote',          color = 'magenta' },
   ['Magi_1/melchior-1']        = { icon = 'beaker',          color = 'green' },
+
+  -- Wyon, the Mint engraver. A stack of struck gold coins.
+  ['Mint/wyon']                = { icon = 'coins',           color = '#e8d070' }, -- codex
 
   -- Nerv_04, the oracle ground, 2026-11-02. Colours measured in CIELAB
   -- against the whole bar, picked one after another so the three keep
@@ -832,6 +838,9 @@ local AGENT_LOOKS = {
   -- Third of a set with anvil and klinker: steel, white, glass. Anvil's
   -- saturation, a step lighter, the hue turned from steel blue to glass green.
   ['SEELE_04/flask']           = { icon = 'flask',           color = '#a5cac5' }, -- codex; lab glass
+
+  -- Savage, Origin P. A five-pip die in pale lilac.
+  ['SEELE_05/savage']          = { icon = 'dice-five',       color = '#e8d8f0' }, -- codex
 
   ['Tiferet/azael']           = { icon = 'gavel',           color = 'green' },
   ['Tiferet/baraqiel']         = { icon = 'bolt',            color = 'white' },
