@@ -579,6 +579,13 @@ local EXTRA_ICONS = {
   penguin = '\u{f0ec0}', bow_tie = '\u{f0678}', routes = '\u{f046a}',
   chess_knight = '\u{f0858}',
   dice_five = '\u{f01ce}', coins = '\u{ede8}',
+  -- md, 2026-12-08, Mint's and SEELE_05's Claude seats; names read back the
+  -- same way. currency_gbp draws a little wider than a cell (advance 14.7
+  -- against 11.25); the fancy bar lays it out by its advance.
+  currency_gbp = '\u{f01ae}', cogs = '\u{f08d6}', poker_chip = '\u{f0830}',
+  circle_double = '\u{f0e95}', stamper = '\u{f0d39}', bowl = '\u{f028e}',
+  chart_bell_curve_cumulative = '\u{f0fa7}', script_text = '\u{f0bc2}',
+  gauge = '\u{f029a}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -695,6 +702,25 @@ local AGENT_LOOKS = {
   ['Magi_1/casper-3']          = { icon = 'remote',          color = 'magenta' },
   ['Magi_1/melchior-1']        = { icon = 'beaker',          color = 'green' },
 
+  -- Mint, 2026-12-08: the coin metals beside wyon's gold, and the works.
+  -- Gaps from here on are CIEDE2000 (dE00), each against the whole bar:
+  -- CIE76 called two vivid greens 22 apart that dE00, and the eye, put at
+  -- 4. The good gaps on this bar run 9 to 13 in dE00.
+  -- Gresham told a queen that bad money drives out good: the pound, in
+  -- sterling silver (dE00 12.6, nearest SEELE_05/degroot), contrast 6.6.
+  -- Rennie set out the Royal Mint's machinery: cogs, in cast iron (11.9,
+  -- nearest SEELE_04/flask), contrast 5.1. Their Bahnen: planchet is the
+  -- blank before its face, a rimmed disc, in bright copper (10.9, nearest
+  -- Nerv_Branch02/coke), contrast 9.2. Moneyer struck the coin and set his
+  -- mark on it: a stamper, in old gold (9.9, nearest Gungnir/celox),
+  -- contrast 5.1. Cupel, the fire assay's cup: a bowl, in a dulled ember,
+  -- muted for the read-only Berater (12.5, nearest Nerv_04/fire-starter),
+  -- contrast 4.0.
+  ['Mint/cupel']               = { icon = 'bowl',            color = '#c07848' },
+  ['Mint/gresham']             = { icon = 'currency-gbp',    color = '#b8b0b8' },
+  ['Mint/moneyer']             = { icon = 'stamper',         color = '#d09000' },
+  ['Mint/planchet']            = { icon = 'circle-double',   color = '#f8c8a8' },
+  ['Mint/rennie']              = { icon = 'cogs',            color = '#88a0a0' },
   -- Wyon, the Mint engraver. A stack of struck gold coins.
   ['Mint/wyon']                = { icon = 'coins',           color = '#e8d070' }, -- codex
 
@@ -839,8 +865,23 @@ local AGENT_LOOKS = {
   -- saturation, a step lighter, the hue turned from steel blue to glass green.
   ['SEELE_04/flask']           = { icon = 'flask',           color = '#a5cac5' }, -- codex; lab glass
 
+  -- SEELE_05, Origin P, 2026-12-08, measured with Mint's (dE00, above).
+  -- De Finetti priced a probability as the bet either side would take: a
+  -- poker chip, in savage's lilac hue at full strength -- the widest gap
+  -- on the bar by both measures (dE00 10.7, nearest Ark/gendo; CIE76 30.7),
+  -- contrast 4.0. His Bahnen: Cantelli proved that the distribution you
+  -- measure converges on the one that is there: the cumulative bell curve,
+  -- in orchid (10.0, nearest Ghostline_02/0xWIRE), contrast 5.7. Todhunter
+  -- read every source from Pascal to Laplace: a scroll, in parchment (11.0,
+  -- nearest Nerv_Branch02/coke), contrast 7.9. DeGroot, the Berater, showed
+  -- that calibration is not enough: a gauge, in a muted mauve for the
+  -- read-only seat (12.2, nearest Armament_Grid/bowtie), contrast 4.2.
+  ['SEELE_05/cantelli']        = { icon = 'chart-bell-curve-cumulative', color = '#c098c8' },
+  ['SEELE_05/definetti']       = { icon = 'poker-chip',      color = '#f000f8' },
+  ['SEELE_05/degroot']         = { icon = 'gauge',           color = '#988898' },
   -- Savage, Origin P. A five-pip die in pale lilac.
   ['SEELE_05/savage']          = { icon = 'dice-five',       color = '#e8d8f0' }, -- codex
+  ['SEELE_05/todhunter']       = { icon = 'script-text',     color = '#d0c0a8' },
 
   ['Tiferet/azael']           = { icon = 'gavel',           color = 'green' },
   ['Tiferet/baraqiel']         = { icon = 'bolt',            color = 'white' },
