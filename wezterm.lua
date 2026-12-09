@@ -586,6 +586,9 @@ local EXTRA_ICONS = {
   circle_double = '\u{f0e95}', stamper = '\u{f0d39}', bowl = '\u{f028e}',
   chart_bell_curve_cumulative = '\u{f0fa7}', script_text = '\u{f0bc2}',
   gauge = '\u{f029a}',
+  -- md, 2026-12-09, Nerv_05/unicity; name read back the same way. Draws a
+  -- little wider than a cell (advance 12.75), as currency_gbp does.
+  lock_open_check = '\u{f139c}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -758,6 +761,12 @@ local AGENT_LOOKS = {
   -- reads on an inactive tab (dE 28.5, nearest HALO/foehammer), contrast 4.0.
   ['Nerv_05/lyapunov']         = { icon = 'scale-balance',   color = '#a46afb' },
   ['Nerv_05/puppetmaster']     = { icon = 'ghost',           color = '#f2e264' }, -- codex
+  -- 2026-12-09, the Director. Shannon's unicity distance is the least
+  -- ciphertext at which one reading is left: the lock open, and checked.
+  -- In clear glass for en clair, the plaintext -- the widest gap on the bar
+  -- (dE00 11.6, even between Project2503/wintermute, SEELE_04/flask,
+  -- Gungnir/muninn), contrast 11.7.
+  ['Nerv_05/unicity']          = { icon = 'lock-open-check', color = '#b8f8e8' },
 
   ['Nerv_Branch01/hopper']     = { icon = 'bug',             color = 'cyan' },
   ['Nerv_Branch01/knox']       = { icon = 'anchor',          color = 'yellow' },
