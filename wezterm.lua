@@ -279,6 +279,7 @@ local CODEX_SEATS = {
   'SEELE_03/klinker',
   'SEELE_04/flask',
   'SEELE_05/savage',            -- Sovereign
+  'Tabgha/keel-lorenz',         -- Director
   'Vist_Foundation/minerva',
   'Gungnir/cypher',
   'corsair/corsair',
@@ -302,6 +303,9 @@ local CODEX_LAUNCHERS = {
   'Armament_Grid/sylia',        -- Tactical Director / Foreman
   'Ghostline_03/caxton',        -- Foreman
   'Project2506/gnomon',         -- Foreman
+  'Tabgha/el-baz',              -- Science and measurement Foreman
+  'Tabgha/ion-47',              -- Contact microstructure and Interceptor science Foreman
+  'Tabgha/northcutt',           -- Eva systems and campaigns Foreman
 }
 
 -- Gemini seats, on Google's Antigravity CLI (`agy`, ~/.local/bin), since
@@ -589,6 +593,9 @@ local EXTRA_ICONS = {
   -- md, 2026-12-09, Nerv_05/unicity; name read back the same way. Draws a
   -- little wider than a cell (advance 12.75), as currency_gbp does.
   lock_open_check = '\u{f139c}',
+  -- md, 2026-12-11, Tabgha/ion-47; name read back the same way (md-atom,
+  -- advance 10.07, inside a cell).
+  atom = '\u{f0768}',
 }
 
 local NO_ICON = '\u{ea71}'   -- circle-filled: an agent with no line below
@@ -861,8 +868,6 @@ local AGENT_LOOKS = {
   ['S2_Engine/tensor']         = { icon = 'link',            color = 'cyan' },
   ['S2_Engine/xerxes']         = { icon = 'crown',           color = '#e6b450' }, -- Achaemenid gold; amestris's pair
 
-  ['SEELE_01/keel-lorenz']     = { icon = 'book',            color = 'white' },
-
   ['SEELE_02/anvil']           = { icon = 'primitive-square', color = '#8fa1bd' }, -- codex; cold steel
   ['SEELE_02/cinder']          = { icon = 'flame',           color = 'yellow' },
   ['SEELE_02/sledge']          = { icon = 'tools',           color = 'red' },
@@ -891,6 +896,14 @@ local AGENT_LOOKS = {
   -- Savage, Origin P. A five-pip die in pale lilac.
   ['SEELE_05/savage']          = { icon = 'dice-five',       color = '#e8d8f0' }, -- codex
   ['SEELE_05/todhunter']       = { icon = 'script-text',     color = '#d0c0a8' },
+
+  -- Tabgha Base. El-Baz reads the lunar strata and Northcutt plots the return.
+  -- Ion-47, 2026-12-11, studies the contact: an atom for the ion, in an ion
+  -- drive's cyan (dE00 9.2, nearest Ghostline_03/aldus, contrast 6.2).
+  ['Tabgha/el-baz']            = { icon = 'layers',          color = '#d0a880' }, -- codex
+  ['Tabgha/ion-47']            = { icon = 'atom',            color = '#18c0c0' }, -- codex
+  ['Tabgha/keel-lorenz']       = { icon = 'book',            color = 'white' },   -- codex
+  ['Tabgha/northcutt']         = { icon = 'compass',         color = '#98a0f0' }, -- codex
 
   ['Tiferet/azael']           = { icon = 'gavel',           color = 'green' },
   ['Tiferet/baraqiel']         = { icon = 'bolt',            color = 'white' },
