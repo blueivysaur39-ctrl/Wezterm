@@ -357,13 +357,34 @@ local MUSE_SEATS = {
 -- snapshot replays as-is on resume, but is re-rendered after a compaction
 -- and then needs the file again.
 local CLAUDE_SEATS = {
+  ['AAA_Wunder/hornet']     = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-29
+  ['AAA_Wunder/wildcat']    = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-29
+  ['Armament_Grid/hazop']   = { model = 'opus',  effort = 'max' },    -- Director, Centcom, 2026-11-23
+  ['Armament_Grid/misato']  = { model = 'fable', effort = 'max' },    -- Director, Tactical, 2026-11-23
+  ['Armament_Grid/penpen']  = { model = 'opus',  effort = 'max' },    -- Foreman, Tactical, 2026-11-23
+  ['Armament_Grid/venator'] = { model = 'opus',  effort = 'max' },    -- Foreman, Centcom, 2026-11-23
+  ['Ghostline_02/bluebox']  = { model = 'fable', effort = 'xhigh' },  -- Director, 2026-11-22
+  ['Ghostline_02/vblank']   = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-22
+  ['Ghostline_03/telecine'] = { model = 'fable', effort = 'xhigh' },  -- Director, 2026-11-23
+  ['Ghostline_03/timecode'] = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-23
   ['HALO/orbital']          = { model = 'fable', effort = 'max' },    -- Director
   ['HALO/reaper']           = { model = 'opus',  effort = 'xhigh' },  -- Foreman
+  ['Magi_1/balthasar-2']    = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-22
+  ['Magi_1/casper-3']       = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-22
+  ['Magi_1/melchior-1']     = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-22
+  ['Mint/gresham']          = { model = 'fable', effort = 'xhigh' },  -- Director, 2026-12-08
+  ['Mint/rennie']           = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-12-08
   ['Nerv_04/kusanagi']     = { model = 'opus',  effort = 'xhigh' },  -- Opus Faktor, 2026-11-19
   ['Nerv_05/lyapunov']      = { model = 'sonnet', effort = 'xhigh' }, -- Foreman, 2026-11-19
+  ['Nerv_05/unicity']       = { model = 'fable', effort = 'xhigh' },  -- Director, 2026-12-09
+  ['Nerv_Branch01/knox']    = { model = 'opus',  effort = 'max' },    -- Foreman, 2026-11-28
   ['Pribnow_Box/mirai']     = { model = 'opus',  effort = 'xhigh' },  -- Foreman
+  ['Project2503/wintermute'] = { model = 'opus', effort = 'xhigh' }, -- Foreman, 2026-11-22
   ['Project2505/karatsuba'] = { model = 'opus',  effort = 'xhigh' },  -- Foreman
   ['Project2505/vernier']   = { model = 'fable', effort = 'xhigh' },  -- Director
+  ['Project2506/ramsden']   = { model = 'opus',  effort = 'xhigh' },  -- Foreman, 2026-11-23
+  ['Project2506/sextant']   = { model = 'fable', effort = 'xhigh' },  -- Director, 2026-11-23
+  ['SEELE_05/definetti']    = { model = 'fable', effort = 'xhigh' },  -- Sovereign, 2026-12-08
   ['Viper/viper']           = { model = 'opus',  effort = 'xhigh' },  -- WezTerm, 2026-11-22
   ['ritsuko/ritsuko']       = { model = 'fable', effort = 'max' },
 }
