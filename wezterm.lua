@@ -350,7 +350,8 @@ local MUSE_SEATS = {
 -- Its memory is .claude/agent-memory/<name> via --settings
 -- autoMemoryDirectory; the same --settings sets outputStyle "Proactive" (a
 -- built-in, case-sensitive; any other spelling silently gives the default).
--- The --agent seats don't get it. Model and effort are per seat, so they are
+-- The --agent seats get the same style from add_claude, below.
+-- Model and effort are per seat, so they are
 -- listed here. Found the same way as a Codex seat's repo; listed only while the
 -- Instruktion exists. If the repo also has .claude/agents/<name>.md, this
 -- launch wins. ALT+R passes the same flags with --resume: the system prompt
@@ -1067,8 +1068,19 @@ end
 -- custom-title record /rename does (proven 2026-10-01, Claude Code 2.1.287),
 -- so there is no /rename to type. Resume passes no name: the session picked
 -- there keeps whatever it is already called.
+--
+-- Every --agent launch carries the Proactive output style, on both lines, so
+-- the two kinds of Claude seat -- Instruktion and --agent -- boot alike
+-- (Michael, 2026-11-22). A seat started with --agent runs on its own prompt,
+-- not Claude Code's, but the style still reaches it: its text arrives beside
+-- the agent's prompt, and its one-line reminder with each turn (proven
+-- 2026-11-22 on Claude Code 2.1.330 from a session's recorded request;
+-- without the setting neither appears). It does not reach the subagents such
+-- a seat starts. --settings is JSON in single quotes for bash -lc, as for the
+-- Instruktion seats.
 local function add_claude(roster, key, dir, name)
   local claude = 'claude --agent ' .. name
+    .. " --settings '{\"outputStyle\":\"Proactive\"}'"
   add_agent(roster, key, dir, claude .. ' --name ' .. name, claude .. ' --resume')
 end
 
